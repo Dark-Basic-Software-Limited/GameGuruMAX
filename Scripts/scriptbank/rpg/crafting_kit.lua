@@ -1,4 +1,4 @@
--- Crafting Kit v14   by Necrym59
+-- Crafting Kit v15 by Necrym59 and PaulFox
 -- DESCRIPTION: The attached object can be used as a portable crafting kit.
 -- DESCRIPTION: Set object as Collectable.
 -- DESCRIPTION: [PICKUP_TEXT$="E to Pickup"]
