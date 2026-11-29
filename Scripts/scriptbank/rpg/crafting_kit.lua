@@ -114,6 +114,8 @@ function crafting_kit_main(e)
 	end
 
 	PlayerDist = GetPlayerDistance(e)
+	-- kit already collected (loaded save)
+	if have_crafting_kit[e] == 0 and GetEntityCollected(e) == 1 then have_crafting_kit[e] = 1 end
 	if _G["g_UserGlobal['".."MyPlayerLevel".."']"] ~= nil then cplayerlevel[e] = _G["g_UserGlobal['".."MyPlayerLevel".."']"] end
 	
 	if crafting_kit[e].pickup_style == 1 then
