@@ -620,28 +620,31 @@ function gameplayercontrol.weaponselectzoom()
    end
 
    -- Handle optical effect of zoom
+   -- ease the view evenly from the resting fov to full zoom at step 9, so neither end of the zoom jumps
    if ( GetGamePlayerStatePlrZoomInChange() == 1 ) then 
-      if ( GetGamePlayerStatePlrZoomIn()>1.0 ) then 
-         if ( GetFireModeSettingsSimpleZoom() ~= 0 ) then 
-            trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((GetGamePlayerStatePlrZoomIn()*GetFireModeSettingsSimpleZoom()))
-            SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()-trealfovdegree)
-            if ( GetGamePlayerStateRealFov()<7 ) then SetGamePlayerStateRealFov(7) end
-            SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
-            SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
-         else
-            trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((GetGamePlayerStatePlrZoomIn()*7)-GetGamePlayerStateGunZoomMag())
-            SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()-trealfovdegree)
-            if ( GetGamePlayerStateRealFov()<15 ) then SetGamePlayerStateRealFov(15) end
-            SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
-            SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
-         end
+      local tzoomin = GetGamePlayerStatePlrZoomIn()
+      local tzoomstep = tzoomin
+      if ( tzoomstep < 9 ) then tzoomstep = 9 end
+      if ( GetFireModeSettingsSimpleZoom() ~= 0 ) then 
+         trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((tzoomstep*GetFireModeSettingsSimpleZoom()))
       else
-         trealfovdegree=GetGamePlayerStateCameraFovZoomed()
-         SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()+trealfovdegree)
-         if ( GetGamePlayerStateRealFov()<15 ) then SetGamePlayerStateRealFov(15) end
-         SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
-         SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
+         trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((tzoomstep*7)-GetGamePlayerStateGunZoomMag())
       end
+      if ( tzoomin < 9 ) then 
+         if ( tzoomin > 1.0 ) then 
+            trealfovdegree=trealfovdegree*((tzoomin-1)/8)
+         else
+            trealfovdegree=0
+         end
+      end
+      SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()-trealfovdegree)
+      if ( tzoomin > 1.0 and GetFireModeSettingsSimpleZoom() ~= 0 ) then 
+         if ( GetGamePlayerStateRealFov()<7 ) then SetGamePlayerStateRealFov(7) end
+      else
+         if ( GetGamePlayerStateRealFov()<15 ) then SetGamePlayerStateRealFov(15) end
+      end
+      SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
+      SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
    end
    SetGamePlayerStatePlrZoomInChange(0)
 
