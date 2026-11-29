@@ -135,8 +135,8 @@ btCollisionDispatcher* g_dispatcher;
 btSequentialImpulseConstraintSolver* g_solver;
 btPairCachingGhostObject* m_ghostObject = NULL;
 btKinematicCharacterController* m_character = NULL;
-btAxisSweep3* sweepBP = NULL;
-btAxisSweep3* m_overlappingPairCache = NULL;
+btBroadphaseInterface* sweepBP = NULL;
+btBroadphaseInterface* m_overlappingPairCache = NULL;
 #ifdef WICKEDENGINE
 BulletDebugDrawer g_debugDrawer;
 #endif
@@ -641,9 +641,8 @@ void ODEStart ( void )
 
 	///use the default collision dispatcher. For parallel processing you can use a diffent dispatcher (see Extras/BulletMultiThreaded)
 	g_dispatcher = new	btCollisionDispatcher(g_collisionConfiguration);
-	btVector3 worldMin(-500,-2500,-500);
-	btVector3 worldMax(1800,4000,1800);
-	sweepBP = new btAxisSweep3(worldMin,worldMax);
+	// GG: no world bounds; the old box clamped bodies outside it into one island that never slept
+	sweepBP = new btDbvtBroadphase();
 	m_overlappingPairCache = sweepBP;
 
 	///the default constraint solver. For parallel processing you can use a different solver (see Extras/BulletMultiThreaded)
@@ -3627,7 +3626,7 @@ void ODESetNoGravity( int iObjectNumber, int iGravity )
 			// zero gravity
 			btVector3 vecGravReset = btVector3(0, 0, 0);
 			pPhyObject->body->setGravity (vecGravReset);
-			pPhyObject->body->setFlags (!BT_DISABLE_WORLD_GRAVITY);
+			pPhyObject->body->setFlags (pPhyObject->body->getFlags() & ~BT_DISABLE_WORLD_GRAVITY);
 		}
 		else
 		{
@@ -4350,19 +4349,33 @@ void ODESetBodyAngle ( int iObjectNumber, float fXRot, float fYRot, float fZRot 
 	// change position of physics object
 	if ( pPhyObject->body )
 	{
+		btTransform oldTrans = pPhyObject->body->getWorldTransform();
 		btTransform worldTrans;
 		worldTrans.setIdentity();
-		btVector3 vecPos = pPhyObject->body->getWorldTransform().getOrigin();
-		worldTrans.setOrigin(vecPos);
 		GGQUATERNION QuatAroundX(1,0,0,fXRot);
 		GGQUATERNION QuatAroundY(0,1,0,fYRot);
 		GGQUATERNION QuatAroundZ(0,0,1,fZRot);
-		GGQuaternionRotationAxis(&QuatAroundX,&GGVECTOR3(1,0,0),fXRot);
-		GGQuaternionRotationAxis(&QuatAroundY,&GGVECTOR3(0,1,0),fYRot);
-		GGQuaternionRotationAxis(&QuatAroundZ,&GGVECTOR3(0,0,1),fZRot);
+		// angles are in degrees, the quaternion needs radians
+		GGQuaternionRotationAxis(&QuatAroundX,&GGVECTOR3(1,0,0),GGToRadian(fXRot));
+		GGQuaternionRotationAxis(&QuatAroundY,&GGVECTOR3(0,1,0),GGToRadian(fYRot));
+		GGQuaternionRotationAxis(&QuatAroundZ,&GGVECTOR3(0,0,1),GGToRadian(fZRot));
 		GGQUATERNION finalOrientation = QuatAroundX * QuatAroundY * QuatAroundZ;
 		worldTrans.setRotation(btQuaternion(finalOrientation.x,finalOrientation.y,finalOrientation.z,finalOrientation.w));
+
+		// turn about the object's pivot, keeping the body's offset from it
+		btVector3 vecPos = oldTrans.getOrigin();
+		sObject* pObject = GetObjectData(iObjectNumber);
+		if ( pObject )
+		{
+			btVector3 vecPivot(pObject->position.vecPosition.x/gSc, pObject->position.vecPosition.y/gSc, pObject->position.vecPosition.z/gSc);
+			btVector3 vecLocalOffset = oldTrans.getBasis().transpose() * (vecPos - vecPivot);
+			vecPos = vecPivot + (worldTrans.getBasis() * vecLocalOffset);
+		}
+		worldTrans.setOrigin(vecPos);
 		pPhyObject->body->setWorldTransform(worldTrans);
+
+		// static bodies need their bounds updated by hand
+		if ( pPhyObject->body->isStaticObject() && g_dynamicsWorld ) g_dynamicsWorld->updateSingleAabb(pPhyObject->body);
 	}
 	else
 	{
