@@ -15174,6 +15174,36 @@ void process_gotopurchaedandrefreshtopurchases ( bool bForceSearch )
 	bUpdateSearchScrollbar = true;
 }
 
+// search match in name, 0 whole word, 1 word start, 2 inside a word, 3 not in name
+int GetLibrarySearchNameRank(cFolderItem::sFolderFiles* pFile, const char* pSearch)
+{
+	if (!pFile || !pSearch) return 3;
+	int iSearchLen = strlen(pSearch);
+	int iNameLen = pFile->m_sNameFinal.Len();
+	if (iSearchLen == 0 || iNameLen == 0) return 3;
+
+	// better search has the name with _ and - as spaces
+	LPSTR pName = pFile->m_sBetterSearch.Get();
+	if (pFile->m_sBetterSearch.Len() < iNameLen) pName = pFile->m_sNameFinal.Get();
+
+	int iRank = 3;
+	const char* pFind = pestrcasestr(pName, pSearch);
+	while (pFind && (pFind - pName) + iSearchLen <= iNameLen)
+	{
+		bool bWordStart = (pFind == pName) || !isalnum((unsigned char)pFind[-1]);
+		bool bWordEnd = ((pFind - pName) + iSearchLen == iNameLen) || !isalnum((unsigned char)pFind[iSearchLen]);
+		int iThisRank = 2;
+		if (bWordStart && bWordEnd)
+			iThisRank = 0;
+		else if (bWordStart)
+			iThisRank = 1;
+		if (iThisRank < iRank) iRank = iThisRank;
+		if (iRank == 0) break;
+		pFind = pestrcasestr(pFind + 1, pSearch);
+	}
+	return iRank;
+}
+
 bool bPopModalOpenEntity = false;
 void process_entity_library_v2(void)
 {
@@ -17239,6 +17269,7 @@ void process_entity_library_v2(void)
 		{
 			static std::vector< std::pair<std::string, cFolderItem::sFolderFiles *>> sorted_files;
 			static std::vector< std::pair<std::string, cFolderItem::sFolderFiles*>> remoteproject_files;
+			static bool bSearchIsCategory = false;
 			if (sorted_files.size() == 0)
 				bUpdateSearchSorting = true;
 
@@ -17290,6 +17321,7 @@ void process_entity_library_v2(void)
 			{
 				sorted_files.clear();
 				remoteproject_files.clear();
+				bSearchIsCategory = false;
 
 				pNewFolder = pNewFolder->m_pNext;
 
@@ -17478,6 +17510,10 @@ void process_entity_library_v2(void)
 						std::string path_for_filename = final_name;
 						std::string dir_name = final_name;
 						replaceAll(dir_name, "\\", " - ");
+
+						// category click keeps its order
+						if (i == 0 && seleted_tree_item >= 0 && stricmp(cSearchAllEntities[i], dir_name.c_str()) == 0)
+							bSearchIsCategory = true;
 
 						bool bSearchGameElements = false;
 						if (pestrcasestr(dir_name.c_str(), "_markers"))
@@ -17862,6 +17898,19 @@ void process_entity_library_v2(void)
 					std::sort(sorted_files.begin(), sorted_files.end());
 					if (current_sortby == 4 || current_sortby == 2 || current_sortby == 6)
 						std::reverse(sorted_files.begin(), sorted_files.end());
+
+					// typed search lists name matches first
+					if (i == 0 && strlen(cSearchAllEntities[i]) > 0 && !bSearchIsCategory)
+					{
+						std::vector< std::pair<int, int>> search_rank;
+						for (int n = 0; n < sorted_files.size(); n++)
+							search_rank.push_back(std::make_pair(GetLibrarySearchNameRank(sorted_files[n].second, cSearchAllEntities[i]), n));
+						std::sort(search_rank.begin(), search_rank.end());
+						std::vector< std::pair<std::string, cFolderItem::sFolderFiles *>> ranked_files;
+						for (int n = 0; n < search_rank.size(); n++)
+							ranked_files.push_back(sorted_files[search_rank[n].second]);
+						sorted_files = ranked_files;
+					}
 				}
 			}
 
