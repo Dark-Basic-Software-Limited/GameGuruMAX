@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- NPC Control v96 by Necrym59 and Lee
+-- NPC Control v97 by Necrym59 and Lee and PaulFox
 -- DESCRIPTION: The attached NPC will be controlled by this behavior.
 -- DESCRIPTION: [SENSE_TEXT$="Who's that ..an intruder??"]
 -- DESCRIPTION: [SENSE_RANGE=500(0,2000)]
@@ -785,6 +785,16 @@ function npc_control_main(e)
 		if GetEntityAnimationNameExistAndPlaying(e,npc_control[e].attack1_animation) > 0 and g_Entity[e]['frame'] == frameadjust1[e] then ishit[e] = 1 end
 		if GetEntityAnimationNameExistAndPlaying(e,npc_control[e].attack2_animation) > 0 and g_Entity[e]['frame'] == frameadjust2[e] then ishit[e] = 1 end
 		if GetEntityAnimationNameExistAndPlaying(e,npc_control[e].attack3_animation) > 0 and g_Entity[e]['frame'] == frameadjust3[e] then ishit[e] = 1 end
+		-- let a melee swing finish before pursuing
+		local swinging = 0
+		if npc_control[e].npc_can_shoot == 2 and attkonce[e] == 1 then
+			local fr = g_Entity[e]['frame']
+			if GetEntityAnimationNameExistAndPlaying(e,npc_control[e].attack1_animation) > 0 and fr < finanim1[e] then swinging = 1 end
+			if GetEntityAnimationNameExistAndPlaying(e,npc_control[e].attack2_animation) > 0 and fr < finanim2[e] then swinging = 1 end
+			if GetEntityAnimationNameExistAndPlaying(e,npc_control[e].attack3_animation) > 0 and fr < finanim3[e] then swinging = 1 end
+			-- out of range at the hit frame, swing missed
+			if swinging == 1 and ishit[e] == 1 and GetPlayerDistance(e) > npc_control[e].attack_range then ishit[e] = 0 end
+		end
 		-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		GetEntityPlayerVisibility(e)
 		if GetPlayerDistance(e) <= npc_control[e].attack_range and g_Entity[e]['health'] > 0 and state[e] ~= "die" and g_Entity[e]['plrvisible'] == 1 then
@@ -912,12 +922,12 @@ function npc_control_main(e)
 		end
  
 		end
-		if GetPlayerDistance(e) < npc_control[e].attack_range and g_Entity[e]['plrvisible'] == 0 then
+		if GetPlayerDistance(e) < npc_control[e].attack_range and g_Entity[e]['plrvisible'] == 0 and swinging == 0 then
 			state[e] = "pursue"
 			attkonce[e] = 0
 			attack_delay[e] = GetTimer(e) + 100
 		end
-		if GetPlayerDistance(e) > npc_control[e].attack_range or g_Entity[e]['plrvisible'] == 0 and aggro[e] == 1 then
+		if ( GetPlayerDistance(e) > npc_control[e].attack_range or g_Entity[e]['plrvisible'] == 0 and aggro[e] == 1 ) and swinging == 0 then
 			state[e] = "pursue"
 			attkonce[e] = 0
 			attack_delay[e] = GetTimer(e) + 100

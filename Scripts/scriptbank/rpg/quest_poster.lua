@@ -1,4 +1,4 @@
--- Quest Poster v19 by Necrym59 and Lee
+-- Quest Poster v20 by Necrym59 and Lee and Hailee
 -- DESCRIPTION: When player is within [RANGE=100] distance, show [QUEST_PROMPT$="Press E to view this quest"] and 
 -- DESCRIPTION: when E is pressed, player will be shown the [@@QUEST_SCREEN$="HUD Screen 8"(0=hudscreenlist)].
 -- DESCRIPTION: Select the [@@QuestChoice=1(0=QuestList)]
@@ -103,6 +103,22 @@ function quest_poster_main(e)
 	if g_quest_poster[e]['questtitle'] == "" then
 		local totalquests = GetCollectionQuestQuantity()
 		if totalquests ~= nil then
+			-- levels saved with an older version of this behaviour hold the quest as its list position (1 = None, 2 = the first quest):
+			-- a number is always a position, a digits-only text is one only when no quest has that title
+			local choice = g_quest_poster[e]['questchoice']
+			local legacychoice = nil
+			if type(choice) == "number" then
+				legacychoice = math.floor(choice)
+				g_quest_poster[e]['questchoice'] = ""
+			elseif type(choice) == "string" and string.match(choice,"^%d+$") ~= nil then
+				legacychoice = tonumber(choice)
+				for i = 1, totalquests do
+					if GetCollectionQuestAttribute(i,"title") == choice then legacychoice = nil end
+				end
+			end
+			if legacychoice ~= nil and legacychoice >= 2 and legacychoice <= totalquests + 1 then
+				g_quest_poster[e]['questchoice'] = GetCollectionQuestAttribute(legacychoice - 1,"title")
+			end
 			for i = 1, totalquests do
 				if i > 0 and i <= totalquests then					
 					if GetCollectionQuestAttribute(i,"title") == g_quest_poster[e]['questchoice'] then

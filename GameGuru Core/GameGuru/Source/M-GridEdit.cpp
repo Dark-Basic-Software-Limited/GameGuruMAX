@@ -481,6 +481,45 @@ bool Game_Settings_Window = false;
 bool Logic_Settings_Window = false;
 int iRestoreLastWindow = 0;
 std::vector<sRubberBandType> vEntityLockedList;
+
+// lock or unlock every object in the level (Edit menu)
+void editor_lockallobjects(bool bLock)
+{
+	if (bLock)
+	{
+		for (int e = 1; e < t.entityelement.size(); e++)
+		{
+			if (t.entityelement[e].bankindex <= 0 || t.entityelement[e].editorlock || t.entityelement[e].obj <= 0) continue;
+			sObject* pObject = g_ObjectList[t.entityelement[e].obj];
+			if (!pObject) continue;
+			t.entityelement[e].editorlock = 1;
+			#ifndef ALLOWSELECTINGLOCKEDOBJECTS
+			WickedCall_SetObjectRenderLayer(pObject, GGRENDERLAYERS_CURSOROBJECT);
+			#endif
+			sRubberBandType vEntityLockedItem;
+			vEntityLockedItem.e = e;
+			vEntityLockedList.push_back(vEntityLockedItem);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < vEntityLockedList.size(); i++)
+		{
+			int e = vEntityLockedList[i].e;
+			if (e < 0 || e >= t.entityelement.size()) continue;
+			t.entityelement[e].editorlock = 0;
+			if (t.entityelement[e].obj > 0)
+			{
+				sObject* pObject = g_ObjectList[t.entityelement[e].obj];
+				if (pObject) WickedCall_SetObjectRenderLayer(pObject, GGRENDERLAYERS_NORMAL);
+			}
+		}
+		vEntityLockedList.clear();
+	}
+	// any lock/unlock operations resets, avoids issue of duplcating a static object and unable to 'move' it
+	t.widget.pickedObject = 0;
+	g.projectmodified = 1;
+}
 #define MAXGROUPSLISTS 100
 cstr sEntityGroupListName[MAXGROUPSLISTS];
 std::vector<sRubberBandType> vEntityGroupList[MAXGROUPSLISTS];
@@ -1640,6 +1679,11 @@ bool commonexecutable_loop_for_game(void)
 				wiProfiler::SetEnabled(true);
 			}
 			editor_previewmap_afterloopcode(0);
+
+			// the editor's legacy particle effects back as they were before the test game
+			extern void newparticle_testgameend ( void );
+			newparticle_testgameend ( );
+
 			mapeditorexecutable_loop_leavetestgame();
 
 			// mapeditor or standalone game
@@ -2422,6 +2466,11 @@ void mapeditorexecutable_loop(void)
 			bImGuiInTestGame = true;
 			RunCode(0); //switch to backbuffer
 			editor_multiplayermode();
+			{
+				// the editor's legacy particle effects back as they were before the game
+				extern void newparticle_testgameend ( void );
+				newparticle_testgameend ( );
+			}
 			bBlockImGuiUntilNewFrame = true;
 			bRenderNextFrame = false;
 			SetCameraToImage(0, g.postprocessimageoffset, GetDisplayWidth(), GetDisplayHeight(), 2); //switch back to render target.
@@ -2711,6 +2760,9 @@ void mapeditorexecutable_loop(void)
 
 		bool bOldWelcomeScreen_Window = bWelcomeScreen_Window;
 
+		// disable toolbar, menu and shortcuts while importing
+		bool bImporterActive = (bImporter_Window && t.importer.importerActive == 1);
+
 		//PE: Make sure we dont place the toolbar in its own viewport.
 		ImGui::SetNextWindowPos(ImVec2(0, 0) + viewPortPos, ImGuiCond_Always);
 		ImGui::SetNextWindowSize(ImVec2(ImGui::GetMainViewport()->Size.x, toolbar_size));
@@ -2733,6 +2785,11 @@ void mapeditorexecutable_loop(void)
 		{
 			//Disable
 			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+		}
+		if (bImporterActive)
+		{
+			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+			ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
 		}
 
 		ImVec4 drawCol_Selection = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
@@ -3172,6 +3229,11 @@ void mapeditorexecutable_loop(void)
 		ImGui::PopStyleVar();
 		ImGui::PopStyleVar();
 
+		if (bImporterActive)
+		{
+			ImGui::PopStyleVar();
+			ImGui::PopItemFlag();
+		}
 
 		if (bOldWelcomeScreen_Window)
 		{
@@ -3189,6 +3251,11 @@ void mapeditorexecutable_loop(void)
 		{
 			//Disable
 			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+		}
+		if (bImporterActive)
+		{
+			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+			ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
 		}
 
 		if (ImGui::BeginMenuBar() && bExternal_Entities_Window==false && bPreferences_Window==false) // cannot have MENU when viewing XX Library
@@ -3349,6 +3416,9 @@ void mapeditorexecutable_loop(void)
 				if (ImGui::MenuItem("Delete", "DEL")) {
 					iExecuteCTRLkey = ImGuiKey_Delete;
 				}
+				ImGui::Separator();
+				if (ImGui::MenuItem("Lock All Objects", "")) editor_lockallobjects(true);
+				if (ImGui::MenuItem("Unlock All Objects", "", false, vEntityLockedList.size() > 0)) editor_lockallobjects(false);
 
 
 
@@ -3543,6 +3613,12 @@ void mapeditorexecutable_loop(void)
 			ImGui::EndMenuBar();
 		}
 
+		if (bImporterActive)
+		{
+			ImGui::PopStyleVar();
+			ImGui::PopItemFlag();
+		}
+
 		if (bOldWelcomeScreen_Window)
 		{
 			ImGui::PopItemFlag(); //PE: Enable this tab.
@@ -3554,7 +3630,7 @@ void mapeditorexecutable_loop(void)
 		//Process systemwide shortcut keys.
 
 		ImGuiIO& io = ImGui::GetIO();
-		if (ImGui::GetTime() - lastKeyTime >= 0.125) 
+		if (ImGui::GetTime() - lastKeyTime >= 0.125 && !bImporterActive) 
 		{ 
 			//small delay between key input.
 			auto ctrl = io.KeyCtrl;
@@ -10604,7 +10680,16 @@ void mapeditorexecutable_loop(void)
 
 			int iWinFlags = 0;
 			bool bAlwaysOpen = true;
+
+			// disable left panel while importing
+			bool bLeftPanelImporterActive = (bImporter_Window && t.importer.importerActive == 1);
+
 			ImGui::Begin(TABENTITYNAME, &bAlwaysOpen, iGenralWindowsFlags | ImGuiWindowFlags_NoScrollbar); //, &bAlwaysOpen, iWinFlags);
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+				ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
+			}
 			static char cSearchEntities[1024] = "\0";
 
 			ImGui::BeginChild("##ChirlEntitiesLeftPanel", ImVec2(ImGui::GetWindowSize().x - 2.0f, fsy*2.0), false, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoNavInputs); //ImGuiWindowFlags_HorizontalScrollbar | ImGuiWindowFlags_AlwaysHorizontalScrollbar
@@ -12184,6 +12269,11 @@ void mapeditorexecutable_loop(void)
 				ImGui::TextCenter("elements removed from this level");
 			}
 
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PopStyleVar();
+				ImGui::PopItemFlag();
+			}
 			ImGui::End();
 
 			//#########################
@@ -12191,6 +12281,11 @@ void mapeditorexecutable_loop(void)
 			//#########################
 			
 			ImGui::Begin("Current Objects##AdditionalIconsWindow", &bAlwaysOpen, iGenralWindowsFlags | ImGuiWindowFlags_NoTitleBar);
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+				ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
+			}
 
 			static ImVec2 vBelowContentSize = { 0.0,40.0 };
 			bool bSelectionAvail = false;
@@ -13168,6 +13263,11 @@ void mapeditorexecutable_loop(void)
 			bTrashcanIconActive2 = bTrashcanIconActive;
 			bTrashcanIconActive = bTmp;
 
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PopStyleVar();
+				ImGui::PopItemFlag();
+			}
 			ImGui::End();
 
 		}
