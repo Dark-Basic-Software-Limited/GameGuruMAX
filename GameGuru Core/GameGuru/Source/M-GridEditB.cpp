@@ -15174,6 +15174,36 @@ void process_gotopurchaedandrefreshtopurchases ( bool bForceSearch )
 	bUpdateSearchScrollbar = true;
 }
 
+// search match in name, 0 whole word, 1 word start, 2 inside a word, 3 not in name
+int GetLibrarySearchNameRank(cFolderItem::sFolderFiles* pFile, const char* pSearch)
+{
+	if (!pFile || !pSearch) return 3;
+	int iSearchLen = strlen(pSearch);
+	int iNameLen = pFile->m_sNameFinal.Len();
+	if (iSearchLen == 0 || iNameLen == 0) return 3;
+
+	// better search has the name with _ and - as spaces
+	LPSTR pName = pFile->m_sBetterSearch.Get();
+	if (pFile->m_sBetterSearch.Len() < iNameLen) pName = pFile->m_sNameFinal.Get();
+
+	int iRank = 3;
+	const char* pFind = pestrcasestr(pName, pSearch);
+	while (pFind && (pFind - pName) + iSearchLen <= iNameLen)
+	{
+		bool bWordStart = (pFind == pName) || !isalnum((unsigned char)pFind[-1]);
+		bool bWordEnd = ((pFind - pName) + iSearchLen == iNameLen) || !isalnum((unsigned char)pFind[iSearchLen]);
+		int iThisRank = 2;
+		if (bWordStart && bWordEnd)
+			iThisRank = 0;
+		else if (bWordStart)
+			iThisRank = 1;
+		if (iThisRank < iRank) iRank = iThisRank;
+		if (iRank == 0) break;
+		pFind = pestrcasestr(pFind + 1, pSearch);
+	}
+	return iRank;
+}
+
 bool bPopModalOpenEntity = false;
 void process_entity_library_v2(void)
 {
@@ -15358,6 +15388,10 @@ void process_entity_library_v2(void)
 
 		static int iLargePreviewImageID = false;
 		static cFolderItem::sFolderFiles * pPreviewFile = NULL;
+		// a folder refresh deletes its files, so drop a stale preview
+		extern int g_iEntityFolderRefreshes;
+		static int iPreviewFileRefreshes = 0;
+		if (pPreviewFile && iPreviewFileRefreshes != g_iEntityFolderRefreshes) pPreviewFile = NULL;
 		static bool bStartAnimation = false;
 		static int iAnimationSet = 0;
 		static bool bAnimationAll = true;
@@ -17235,6 +17269,7 @@ void process_entity_library_v2(void)
 		{
 			static std::vector< std::pair<std::string, cFolderItem::sFolderFiles *>> sorted_files;
 			static std::vector< std::pair<std::string, cFolderItem::sFolderFiles*>> remoteproject_files;
+			static bool bSearchIsCategory = false;
 			if (sorted_files.size() == 0)
 				bUpdateSearchSorting = true;
 
@@ -17286,6 +17321,7 @@ void process_entity_library_v2(void)
 			{
 				sorted_files.clear();
 				remoteproject_files.clear();
+				bSearchIsCategory = false;
 
 				pNewFolder = pNewFolder->m_pNext;
 
@@ -17475,6 +17511,10 @@ void process_entity_library_v2(void)
 						std::string dir_name = final_name;
 						replaceAll(dir_name, "\\", " - ");
 
+						// category click keeps its order
+						if (i == 0 && seleted_tree_item >= 0 && stricmp(cSearchAllEntities[i], dir_name.c_str()) == 0)
+							bSearchIsCategory = true;
+
 						bool bSearchGameElements = false;
 						if (pestrcasestr(dir_name.c_str(), "_markers"))
 							bSearchGameElements = true;
@@ -17597,6 +17637,7 @@ void process_entity_library_v2(void)
 										//Refresh with new search.
 										//Load dbo and display large preview.
 										pPreviewFile = myfiles;
+										iPreviewFileRefreshes = g_iEntityFolderRefreshes;
 										bLargePreview = true;
 										bDoBackbufferUpdate = true;
 										bIsVisible = true;
@@ -17857,6 +17898,19 @@ void process_entity_library_v2(void)
 					std::sort(sorted_files.begin(), sorted_files.end());
 					if (current_sortby == 4 || current_sortby == 2 || current_sortby == 6)
 						std::reverse(sorted_files.begin(), sorted_files.end());
+
+					// typed search lists name matches first
+					if (i == 0 && strlen(cSearchAllEntities[i]) > 0 && !bSearchIsCategory)
+					{
+						std::vector< std::pair<int, int>> search_rank;
+						for (int n = 0; n < sorted_files.size(); n++)
+							search_rank.push_back(std::make_pair(GetLibrarySearchNameRank(sorted_files[n].second, cSearchAllEntities[i]), n));
+						std::sort(search_rank.begin(), search_rank.end());
+						std::vector< std::pair<std::string, cFolderItem::sFolderFiles *>> ranked_files;
+						for (int n = 0; n < search_rank.size(); n++)
+							ranked_files.push_back(sorted_files[search_rank[n].second]);
+						sorted_files = ranked_files;
+					}
 				}
 			}
 
@@ -19445,6 +19499,7 @@ void process_entity_library_v2(void)
 									if (ImGui::ImgBtn(KEY_MAXIMIZE, ImVec2(iImageSize, iImageSize), ImColor(0, 0, 0, 0), ImColor(255, 255, 255, 180), ImColor(255, 255, 255, 180), ImColor(255, 255, 255, 180), 0, 0, 0, 0, false, false, false, false, true, bBoostIconColors))
 									{
 										pPreviewFile = myfiles;
+										iPreviewFileRefreshes = g_iEntityFolderRefreshes;
 										bLargePreview = true;
 										bDoBackbufferUpdate = true;
 									}
@@ -19456,6 +19511,7 @@ void process_entity_library_v2(void)
 									if (bThumbHovered && ImGui::IsMouseDoubleClicked(0))
 									{
 										pPreviewFile = myfiles;
+										iPreviewFileRefreshes = g_iEntityFolderRefreshes;
 										bLargePreview = true;
 										bDoBackbufferUpdate = true;
 										iDelayedImgClick = 0; //Cancel last btn click.
@@ -19827,7 +19883,7 @@ void process_entity_library_v2(void)
 
 							//PE: Check if we need to generate a thumb or rotate a object in the thumb view.
 							bool bForceUpdate = false;
-							if (bCheckGotoPreview && pPreviewFile == myfiles)
+							if (bCheckGotoPreview && pPreviewFile == myfiles && iPreviewFileRefreshes == g_iEntityFolderRefreshes)
 								bForceUpdate = true;
 
 							if (!bBlockBackBufferUpdating || bForceUpdate)
@@ -51317,15 +51373,27 @@ void ReloadEntityIDInSitu ( int entIndex)
 					// record this groups logic connections safely before erase child elements
 					DuplicateLogicConnectionsCopyOriginal (vEntityGroupList[iChildGroupIndex], iChildGroupIndex);
 
-					// delete all the elements of this child group
+					// delete all the elements of this child group (only its own, an ungrouped copy keeps the ID but is left alone)
+					std::vector<int> elementsOfThisChild;
+					for (int n = 0; n < vEntityGroupList[iChildGroupIndex].size(); n++)
+						elementsOfThisChild.push_back(vEntityGroupList[iChildGroupIndex][n].e);
 					for (int eee = 1; eee <= g.entityelementlist; eee++)
 					{
 						if (t.entityelement[eee].bankindex > 0)
 						{
 							if (t.entityelement[eee].y > -48000.0f)
 							{
+								bool bInThisChild = false;
+								for (int n = 0; n < elementsOfThisChild.size(); n++)
+								{
+									if (elementsOfThisChild[n] == eee)
+									{
+										bInThisChild = true;
+										break;
+									}
+								}
 								int thisGroupID = t.entityelement[eee].creationOfGroupID;
-								if (thisGroupID > 0 && thisGroupID == iUniqueGroupID)
+								if (thisGroupID > 0 && thisGroupID == iUniqueGroupID && bInThisChild == true)
 								{
 									t.tentitytoselect = eee;
 									g_UndoSysObjectIsBeingMoved = true; // preserve linkIDs to external entity elements!
@@ -52598,6 +52666,11 @@ bool Graphics_Performance_Settings(float fTabColumnWidth, bool bVisualUpdated)
 			if (iGFXMode == 0) visuals_shaderlevels_setlevel(1, true);
 			if (iGFXMode == 1) visuals_shaderlevels_setlevel(3, true);
 			if (iGFXMode == 2) visuals_shaderlevels_setlevel(4, true);
+			// the visuals a save writes take the mode too
+			t.gamevisuals.shaderlevels.entities = t.visuals.shaderlevels.entities;
+			t.gamevisuals.shaderlevels.terrain = t.visuals.shaderlevels.terrain;
+			t.gamevisuals.shaderlevels.vegetation = t.visuals.shaderlevels.vegetation;
+			g.projectmodified = 1;
 		}
 		if (ImGui::IsItemHovered()) ImGui::SetTooltip("Choose the ideal graphics mode for this level, or set custom settings");
 		ImGui::PopItemWidth();

@@ -729,7 +729,7 @@ void game_createnavmeshfromlevel ( bool bForceGeneration )
 					OffsetLimb(iBuildAllLevelObj, iLimbIndex, vecTreePos.x, vecTreePos.y, vecTreePos.z);
 					iLimbIndex++;
 				}
-				delete pOutPoints;
+				delete[] pOutPoints;
 			}
 		}
 	}
@@ -810,7 +810,7 @@ void game_createnavmeshfromlevel ( bool bForceGeneration )
 							numCurrentVertices += pTreeCubeShape->dwIndexCount;
 						}
 					}
-					delete pOutPoints;
+					delete[] pOutPoints;
 
 					// remove old vert soup in favor of new one
 					if (pRawVertices) delete[] pRawVertices;
@@ -3618,6 +3618,13 @@ void game_preparelevel ( void )
 	timestampactivity(0,t.screenprompt_s.Get());
 	entity_init ( );
 	if ( t.game.runasmultiplayer == 1 ) mp_refresh ( );
+
+	// the editor's legacy particle effects switched off and hidden for a test game, each particle entity as the game wants it
+	if ( t.game.gameisexe == 0 )
+	{
+		extern void newparticle_testgamebegin ( void );
+		newparticle_testgamebegin ( );
+	}
 
 	// Load weapon system
 	t.screenprompt_s = "LOADING NEW WEAPONS";
