@@ -51374,15 +51374,27 @@ void ReloadEntityIDInSitu ( int entIndex)
 					// record this groups logic connections safely before erase child elements
 					DuplicateLogicConnectionsCopyOriginal (vEntityGroupList[iChildGroupIndex], iChildGroupIndex);
 
-					// delete all the elements of this child group
+					// delete all the elements of this child group (only its own, an ungrouped copy keeps the ID but is left alone)
+					std::vector<int> elementsOfThisChild;
+					for (int n = 0; n < vEntityGroupList[iChildGroupIndex].size(); n++)
+						elementsOfThisChild.push_back(vEntityGroupList[iChildGroupIndex][n].e);
 					for (int eee = 1; eee <= g.entityelementlist; eee++)
 					{
 						if (t.entityelement[eee].bankindex > 0)
 						{
 							if (t.entityelement[eee].y > -48000.0f)
 							{
+								bool bInThisChild = false;
+								for (int n = 0; n < elementsOfThisChild.size(); n++)
+								{
+									if (elementsOfThisChild[n] == eee)
+									{
+										bInThisChild = true;
+										break;
+									}
+								}
 								int thisGroupID = t.entityelement[eee].creationOfGroupID;
-								if (thisGroupID > 0 && thisGroupID == iUniqueGroupID)
+								if (thisGroupID > 0 && thisGroupID == iUniqueGroupID && bInThisChild == true)
 								{
 									t.tentitytoselect = eee;
 									g_UndoSysObjectIsBeingMoved = true; // preserve linkIDs to external entity elements!
