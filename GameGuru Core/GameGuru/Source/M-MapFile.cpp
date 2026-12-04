@@ -751,6 +751,10 @@ void mapfile_saveproject_fpm ( void )
 	SaveArray (LSTFile_s.Get(), lstlist_s);
 	UnDim (lstlist_s);
 
+	// if a remote project, copy over any files this level uses that are not there yet (uses the collection above)
+	void mapfile_copyalllevelfilestopreferredprojectfolder(void);
+	mapfile_copyalllevelfilestopreferredprojectfolder();
+
 	// save any changes to game collection list and ELE file
 	extern preferences pref;
 	save_rpg_system(pref.cLastUsedStoryboardProject, true);
@@ -3184,6 +3188,106 @@ void mapfile_ensurethisfolderexistsinremoteproject(LPSTR pFolderToCopy)
 		extern void mapfile_copyallfilecollectiontopreferredprojectfolder (void);
 		mapfile_copyallfilecollectiontopreferredprojectfolder();
 	}
+}
+
+void mapfile_copyalllevelfilestopreferredprojectfolder(void)
+{
+	// a level added to a remote project brings none of its files with it, only entities and media chosen
+	// after are copied over, so collect the files used by all elements of the level and copy any missing
+	if (t.game.gameisexe == 1) return;
+	if (strlen(Storyboard.customprojectfolder) == 0) return;
+	if (g_bMakingAStandaloneUsingFileCollectionArray == true) return;
+
+	// only needed once per level each session, anything added after this is copied over when chosen
+	static std::vector<std::string> levelsalreadycopied;
+	std::string levelkey = std::string(Storyboard.gamename) + "|" + g.projectfilename_s.Get();
+	for (int n = 0; n < levelsalreadycopied.size(); n++)
+	{
+		if (levelsalreadycopied[n] == levelkey) return;
+	}
+	levelsalreadycopied.push_back(levelkey);
+	timestampactivity(0, "Copying files used by level to remote project");
+
+	// parsing the scripts below replaces the dropdown labels the properties panel uses, so restore them after
+	extern std::vector<std::vector<std::string>> luadropdownlabels;
+	extern std::vector<std::string> g_DLuaVariableNames;
+	std::vector<std::vector<std::string>> storedluadropdownlabels = luadropdownlabels;
+	std::vector<std::string> storedDLuaVariableNames = g_DLuaVariableNames;
+
+	// file collection already holds all entity profile files (from the LST), add the files each element uses
+	extern bool bKeepWindowsResponding;
+	void EmptyMessages(void);
+	std::vector<std::string> elementsalreadycollected;
+	for (int e = 1; e <= g.entityelementlist; e++)
+	{
+		int entid = t.entityelement[e].bankindex;
+		if (entid > 0 && entid <= g.entidmaster && strlen(t.entitybank_s[entid].Get()) > 0)
+		{
+			entityeleproftype* pEleProf = &t.entityelement[e].eleprof;
+
+			// many elements share an entity and its settings, so only collect each combination once
+			std::string elementkey = std::to_string(entid);
+			LPSTR pElementSettings[] = { pEleProf->aimain_s.Get(), pEleProf->soundset4_s.Get(), pEleProf->soundset_s.Get(),
+				pEleProf->soundset1_s.Get(), pEleProf->soundset2_s.Get(), pEleProf->soundset3_s.Get(), pEleProf->soundset4a_s.Get(),
+				pEleProf->soundset5_s.Get(), pEleProf->soundset6_s.Get(), pEleProf->overrideanimset_s.Get(), pEleProf->texd_s.Get(),
+				pEleProf->texaltd_s.Get(), pEleProf->effect_s.Get(), pEleProf->hasweapon_s.Get(), pEleProf->explodable_decalname.Get(),
+				pEleProf->newparticle.emittername.Get(), pEleProf->ifused_s.Get() };
+			for (int s = 0; s < sizeof(pElementSettings) / sizeof(LPSTR); s++)
+			{
+				elementkey += "|";
+				elementkey += pElementSettings[s];
+			}
+			bool bAlreadyCollected = false;
+			for (int n = 0; n < elementsalreadycollected.size(); n++)
+			{
+				if (elementsalreadycollected[n] == elementkey)
+				{
+					bAlreadyCollected = true;
+					break;
+				}
+			}
+			if (bAlreadyCollected == false)
+			{
+				elementsalreadycollected.push_back(elementkey);
+				mapfile_addallentityrelatedfiles(entid, pEleProf);
+				if (bKeepWindowsResponding) EmptyMessages();
+			}
+
+			// and any custom material textures chosen for this element
+			if (!pEleProf->bUseFPESettings && pEleProf->WEMaterial.MaterialActive)
+			{
+				cstr entpath = cstr("entitybank\\") + cstr(getpath(t.entitybank_s[entid].Get()));
+				for (int loop = 0; loop < MAXMESHMATERIALS; loop++)
+				{
+					for (int l = 0; l < 4; l++)
+					{
+						cstr texture = "";
+						if (l == 0) texture = pEleProf->WEMaterial.baseColorMapName[loop];
+						if (l == 1) texture = pEleProf->WEMaterial.normalMapName[loop];
+						if (l == 2) texture = pEleProf->WEMaterial.surfaceMapName[loop];
+						if (l == 3) texture = pEleProf->WEMaterial.emissiveMapName[loop];
+						if (texture.Len() > 0)
+						{
+							if (!pestrcasestr(texture.Get(), "\\") && !pestrcasestr(texture.Get(), "/"))
+								texture = entpath + texture;
+							addtocollection(texture.Get());
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// and the level music
+	addtocollection(t.visuals.sAmbientMusicTrack.Get());
+	addtocollection(t.visuals.sCombatMusicTrack.Get());
+
+	luadropdownlabels = storedluadropdownlabels;
+	g_DLuaVariableNames = storedDLuaVariableNames;
+
+	// copy all the file collection to the remote project (skips files already there)
+	mapfile_copyallfilecollectiontopreferredprojectfolder();
+	timestampactivity(0, "Copying files used by level to remote project complete");
 }
 
 int mapfile_savestandalone_stage2c ( void )
