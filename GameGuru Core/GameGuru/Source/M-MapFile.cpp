@@ -723,8 +723,8 @@ void mapfile_saveproject_fpm ( void )
 	}
 
 	// create an itinery LST file (so auto updater can find and download dependent files)
+	// not deleted first: SaveArray writes over the copy in the writable folder, and with none there the delete found the install's
 	cstr LSTFile_s = cstr(Left(g.projectfilename_s.Get(), Len(g.projectfilename_s.Get()) - 4)) + ".lst";
-	if (FileExist(LSTFile_s.Get()) == 1) DeleteAFile (LSTFile_s.Get());
 	std::vector <cstr> lstlist_s;
 	Dim (lstlist_s, g.filecollectionmax);
 	int iListIndex = 0;
