@@ -4195,6 +4195,7 @@ int SetEntityPathRotationMode (lua_State *L)
 		int mode = lua_tonumber(L, 2);
 		t.charanimstates[t.tcharanimindex].iRotationAlongPathMode = mode;
 	}
+	return 0;
 }
 
 int RDIsWithinMesh(lua_State *L)
@@ -5973,6 +5974,7 @@ int LimitSwimmingVerticalMovement(lua_State* L)
 
 	int value = lua_tonumber(L, 1);
 	ODESwimmingLimitVertical(value);
+	return 0;
 }
 
 
@@ -7540,6 +7542,7 @@ int TriggerWaterSplash(lua_State* L)
 	#ifdef WICKEDENGINE
 	g_iBlendMode = storage;
 	#endif
+	return 0;
 }
 int PlayFootfallSound ( lua_State *L )
 {
@@ -7612,6 +7615,7 @@ int SetWorldGravity(lua_State* L)
 	float fall = lua_tonumber(L, 4);
 
 	ODESetWorldGravity(x, y, z, fall);
+	return 0;
 }
 
 // Set Shader Values
@@ -11671,6 +11675,7 @@ int GetMaterialData(lua_State *L, int mode)
 		lua_pushnumber(L, fResult);
 		return 1;
 	}
+	return 0;
 }
 int SetEntityBaseColor (lua_State *L) { return SetMaterialData (L, 0); }
 int GetEntityBaseColor (lua_State *L) { return GetMaterialData (L, 0); }
@@ -11927,6 +11932,7 @@ int PromptGuruMeditation(lua_State * L)
 	if (n < 1) return 0;
 	t.luaglobal.gurumeditationprompttime = Timer();
 	t.luaglobal.gurumeditationprompt_s = lua_tostring(L, 1);
+	return 0;
 }
 
 
@@ -12357,6 +12363,7 @@ int int_core_sendmessagenone(lua_State* L, eInternalCommandNames eInternalComman
 		case enum_losegame: lua_losegame(); break;
 		case enum_musicstop: lua_musicstop(); break;
 	}
+	return 0;
 }
 int SendMessage_startgame(lua_State* L) { return int_core_sendmessagenone(L, enum_startgame); }
 int SendMessage_loadgame(lua_State* L) { return int_core_sendmessagenone(L, enum_loadgame); }
