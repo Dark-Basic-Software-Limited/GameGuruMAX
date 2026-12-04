@@ -1138,6 +1138,21 @@ void GGTrees_LoadTextures(bool bInit = false)
 }
 #endif
 
+void GGTrees_ReloadTextures()
+{
+	if (!ggtrees_initialised) return;
+
+#ifdef ONLYLOADWHENUSED
+	// project can have its own tree textures, so reload all uploaded trees on next update (from project folder, else stock)
+	for (int i = 0; i < numTreeTypes; i++)
+	{
+		if (bTreeTextureUploaded[i]) bTreeTextureForceUploaded[i] = true;
+		bTreeTextureUploaded[i] = false;
+	}
+	last_paint_tree_bitfield = -1;
+#endif
+}
+
 void GGTrees_Init()
 {
 	ggtrees_initialised = 1;
