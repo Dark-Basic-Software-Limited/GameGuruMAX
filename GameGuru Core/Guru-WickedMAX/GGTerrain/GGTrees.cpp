@@ -1012,19 +1012,24 @@ void GGTrees_ChangeDensity( int density)
 			values >>= 1;
 		}
 
+		// keep flattened trees flattened (SetData clears every flag)
+		bool flattened = pInstance->IsFlattened();
 		pInstance->SetData(j, chosenType, 1);
 		pInstance->SetScale(Random(ggtrees_global_params.paint_scale_random_low, ggtrees_global_params.paint_scale_random_high));
+		if (flattened) pInstance->SetFlattened(1);
 		int test = j % 100;
-		if (test >= ggtrees_global_params.paint_density)
+		// a slot outside the tree area stays hidden, free for the Add tool
+		if (test >= ggtrees_global_params.paint_density || !GGTrees_GetChunk(pInstance->x, pInstance->z))
 		{
 			pInstance->SetVisible(0);
-			pInvisibleTrees.AddItem(j);
 		}
-		else
-		{
-			if (!pInstance->IsVisible()) pInvisibleTrees.RemoveItem(pInstance->GetID());
-			pInstance->SetVisible(1);
-		}
+	}
+
+	// rebuild the hidden slot list after SetData
+	pInvisibleTrees.Clear();
+	for (uint32_t j = 0; j < numTotalTrees; j++)
+	{
+		if (!pAllTrees[j].IsVisible()) pInvisibleTrees.AddItem(j);
 	}
 }
 
@@ -1526,7 +1531,8 @@ int GGTrees_GetClosest( float x, float z, float radius, GGTreePoint** pOutPoints
 		for( uint32_t j = 0; j < pChunk->pInstances.NumItems(); j++ )
 		{
 			InstanceTree* pInstance = pChunk->pInstances[ j ];
-			if ( !pInstance->IsVisible() || pInstance->IsInvalid() ) continue;
+			// flattened trees are not drawn, so no collision either
+			if ( !pInstance->IsVisible() || pInstance->IsFlattened() || pInstance->IsInvalid() ) continue;
 
 			sqrDist = 0;
 			sqrDist += (pInstance->x - x) * (pInstance->x - x);
