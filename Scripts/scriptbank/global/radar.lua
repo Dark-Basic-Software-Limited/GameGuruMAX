@@ -1,15 +1,24 @@
--- Radar v4
--- DESCRIPTION: A global behavior that adds a Radar to your game, use the Radar Objective behavior to add markers. 
+-- LUA Script - precede every function and global member with lowercase name of script + '_main'
+-- DESCRIPTION: Radar v5 by Necrym59
 -- DESCRIPTION: [RADAR_SIZE=20(5,80)]
 -- DESCRIPTION: [RADAR_RANGE=4000(1000,5000)]
 -- DESCRIPTION: [RADAR_SCREEN_X=85(0,100)]
 -- DESCRIPTION: [RADAR_SCREEN_Y=20(0,100)]
--- DESCRIPTION: [@RADAR_BLIPS=1(1=Standard, 2=Detailed)]
 -- DESCRIPTION: [@RADAR_STYLE=1(1=Rotating, 2=Fixed)]
--- DESCRIPTION: [IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar1.png"]
+-- DESCRIPTION: [RADAR_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar1.png"]
+-- DESCRIPTION: [RED_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-red.png"]
+-- DESCRIPTION: [GREEN_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-green.png"]
+-- DESCRIPTION: [YELLOW_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-yellow.png"]
+-- DESCRIPTION: [BLUE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-blue.png"]
+-- DESCRIPTION: [WHITE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-white.png"]
+-- DESCRIPTION: [PURPLE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-purple.png"]
+-- DESCRIPTION: [ORANGE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-orange.png"]
+-- DESCRIPTION: [@DISPLAY_MODE=1(1=Always On, 2=Selected Weapon)]
+-- DESCRIPTION: [@SELECTED_WEAPON$=-1(0=AnyWeaponList)] Specific Weapon to use 
 
 local  U = require "scriptbank\\utillib"
 
+g_LegacyNPC = {}
 local lower = string.lower
 local atan  = math.atan2
 local sin   = math.sin
@@ -18,36 +27,82 @@ local sqrt  = math.sqrt
 local rad   = math.rad
 
 local gEnt = g_Entity
+local radar 			= {}
+local screenx     		= {}
+local screeny     		= {}
+local size  			= {}
+local range 			= {}
+local blips 			= {}
+local style 			= {}
+local radar_image 		= {}
+local red_blip_image	= {}
+local green_blip_image	= {}
+local yellow_blip_image	= {}
+local blue_blip_image	= {}
+local white_blip_image	= {}
+local purple_blip_image	= {}
+local orange_blip_image	= {}
+local display_mode		= {}
+local selected_weapon	= {}
 
-local radarx     = 85
-local radary     = 20
-local radarSize  = 20
-local radarRange = 4000
-local radarBlips = 1
-local radarStyle = 1
-local radarImage = "imagebank\\misc\\testimages\\radar\\radar1.png"
-
-local radarState  = 'init'
-local radarSprite = 0
-
-local radarImageRed    = 0
-local radarImageGreen  = 0
-local radarImageYellow = 0
-local radarImageBlue   = 0
-local radarImageWhite  = 0
-local radarImagePurple = 0
-local radarImageOrange = 0
-
+local status  		= {}
+local radarSprite	= {}
+local hideSprites	= {}
 local radarRngCorrect = {}
+
+function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_screen_Y, radar_style, radar_imagefile, red_blip_imagefile, green_blip_imagefile, yellow_blip_imagefile, blue_blip_imagefile, white_blip_imagefile, purple_blip_imagefile, orange_blip_imagefile, display_mode, selected_weapon)
+	radar[e].size  	= radar_size
+	radar[e].range 	= radar_range
+	radar[e].screenx = radar_screen_X
+	radar[e].screeny = radar_screen_Y
+	radar[e].style = radar_style	
+	radar[e].radar_image = radar_imagefile
+	radar[e].red_blip_image = red_blip_imagefile
+	radar[e].green_blip_image = green_blip_imagefile
+	radar[e].yellow_blip_image = yellow_blip_imagefile
+	radar[e].blue_blip_image = blue_blip_imagefile
+	radar[e].white_blip_image = white_blip_imagefile
+	radar[e].purple_blip_image = purple_blip_imagefile
+	radar[e].orange_blip_image = orange_blip_imagefile
+	radar[e].display_mode = display_mode or 1
+	radar[e].selected_weapon = tostring(GetWeaponName(selected_weapon-1))
+end	
+function radar_init(e)
+	radar[e] = {}
+	radar[e].size  = 20
+	radar[e].range = 4000
+	radar[e].screenx = 85
+	radar[e].screeny = 20
+	radar[e].blips = 1
+	radar[e].style = 1
+	radar[e].radar_image = "imagebank\\misc\\testimages\\radar\\radar1.png"
+	radar[e].red_blip_image = "imagebank\\misc\\testimages\\radar\\radar-red.png"
+	radar[e].green_blip_image  = "imagebank\\misc\\testimages\\radar\\radar-green.png"
+	radar[e].yellow_blip_image = "imagebank\\misc\\testimages\\radar\\radar-yellow.png"
+	radar[e].blue_blip_image   = "imagebank\\misc\\testimages\\radar\\radar-blue.png"
+	radar[e].white_blip_image  = "imagebank\\misc\\testimages\\radar\\radar-white.png"
+	radar[e].purple_blip_image = "imagebank\\misc\\testimages\\radar\\radar-purple.png"
+	radar[e].orange_blip_image = "imagebank\\misc\\testimages\\radar\\radar-orange.png"	
+	radar[e].display_mode = 1
+	radar[e].selected_weapon = ""
+	
+	radarSprite[e] = 0
+	radarRngCorrect[e] = 0
+	hideSprites[e] = 0	
+	status[e] = "init"
+end
 
 g_character_attack = g_character_attack or {}
 g_zombie_attack    = g_zombie_attack    or {}
-
 g_base_ratio = 16 / 9
 g_aspect_ratio = ( GetDeviceWidth() / GetDeviceHeight() )
-
 g_aspectXcorrect = 1
 g_aspectYcorrect = 1
+g_imageRef = 0
+local radarMakeInvisible = 0
+local radarShowing = false
+local radSprites = {}
+local timer = 0
 
 if g_aspect_ratio < g_base_ratio then
 	g_aspectYcorrect = g_aspect_ratio / g_base_ratio
@@ -56,199 +111,179 @@ elseif
 	g_aspectXcorrect = g_base_ratio / g_aspect_ratio 
 end
 
-function SizeSpriteCentred( spr, x, y, offx, offy )
+function SizeSpriteCentred(spr,x,y,offx,offy)
 	local xs, ys = x * g_aspectXcorrect, y * g_aspectYcorrect
 	offx = offx or xs / 2
 	offy = offy or ys / 2
-	SetSpriteSize( spr, xs, ys )
-	SetSpriteOffset( spr, offx, offy )
+	SetSpriteSize(spr,xs,ys)
+	SetSpriteOffset(spr,offx,offy)
 end
 
-local radarMakeInvisible = 0
-local radarShowing = false
-
-local radSprites = {}
-
-function radar_hideallsprites()
-	radarMakeInvisible = 1
-end
-
-function radar_showallsprites()
-	radarMakeInvisible = 0
-end
-
-local function makeSprite( typ )
-	local sprite = nil
-	if typ == 'red' then
-		sprite = CreateSprite( radarImageRed )
-	elseif
-	   typ == 'blue' then
-		sprite = CreateSprite( radarImageBlue )
-	elseif
-	   typ == 'green' then
-		sprite = CreateSprite( radarImageGreen )
-	elseif
-	   typ == 'yellow' then
-		sprite = CreateSprite( radarImageYellow )
-	elseif
-	   typ == 'white' then
-		sprite = CreateSprite( radarImageWhite )
-	elseif
-	   typ == 'purple' then
-		sprite = CreateSprite( radarImagePurple )	
-	elseif
-	   typ == 'orange' then
-		sprite = CreateSprite( radarImageOrange )		
-	end
-	
-	if sprite ~= nil then
-		SizeSpriteCentred( sprite, 0.5, 0.5 * g_base_ratio )
-		return { spr = sprite, typ = typ }
-	end
-end	
-
-function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_screen_Y, radar_blips, radar_style, imagefile)
-	radarSize  = radar_size
-	radarRange = radar_range
-	radarx     = radar_screen_X
-	radary     = radar_screen_Y
-	radarBlips = radar_blips
-	radarStyle = radar_style	
-	radarImage = imagefile
-end	
-
-local function createSprites()
-	if radarBlips == 2 then
-		radarImageRed    = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-enemy_red.png" )
-		radarImageGreen  = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-enemy_green.png" )
-		radarImageYellow = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-objective_yellow.png" )
-		radarImageBlue   = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-objective_blue.png" )
-		radarImageWhite  = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-objective_white.png" )
-		radarImagePurple = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-objective_purple.png" )
-		radarImageOrange = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-objective_orange.png" )
-	else
-		radarImageRed    = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-red.png" )
-		radarImageGreen  = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-green.png" )
-		radarImageYellow = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-yellow.png" )
-		radarImageBlue   = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-blue.png" )
-		radarImageWhite  = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-white.png" )
-		radarImagePurple = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-purple.png" )
-		radarImageOrange = LoadImage( "imagebank\\misc\\testimages\\radar\\radar-orange.png" )
-	end	
-	radarSprite = CreateSprite( LoadImage( radarImage ) )
-	SetSpriteDepth( radarSprite, 100 )
-	SizeSpriteCentred( radarSprite, radarSize, radarSize * g_base_ratio )
-	radarRngCorrect = radarRange / 3000
-end
-
-function radar_init(e)	
-end
-
-local function isEnemy( e )
-	local Ent = gEnt[ e ]
-	if Ent.active > 0 and Ent.health > 0 then
-		local Atk = g_character_attack[ e ] or g_zombie_attack[ e ]
+local function isEnemy(e)
+	local Ent = gEnt[e]
+	local EntityAL = GetEntityAllegiance(Ent)	
+	if Ent.active > 0 and Ent.health > 0 then	
+		local Atk = g_character_attack[e] or g_zombie_attack[e]
 		if Atk ~= nil then
-			if Atk.target == 'player' then
+			if Atk.target == 'player' or Atk.target == 'hostile' then
 				return 'red'
-			else
+			else				
 				return 'green'
-			end
+			end			
 		end
+		if g_LegacyNPC == 1 and EntityAL == 0 then return 'red' end
+		if g_LegacyNPC == 0 and EntityAL == 0 then return 'green' end
 	end
 end
 
-local timer = 0
-
-local function deleteTargets( entlist )
-	for k, v in pairs( radSprites ) do
+local function deleteTargets(entlist)
+	for k, v in pairs(radSprites) do
 		if v ~= nil then
 			local delSprite = true
-			for _, j in pairs( entlist ) do
+			for _, j in pairs(entlist) do
 				if k == j then
-					if isEnemy( k ) == radSprites[ k ].typ or
-					   ( isObjective ~= nil and isObjective( j ) ~= nil ) then
+					if isEnemy(k) == radSprites[k].typ or
+					   ( isObjective ~= nil and isObjective(j) ~= nil ) then
 						delSprite = false
-					end
+					end					
 					break
 				end
 			end
 			if delSprite then 
-				DeleteSprite( v.spr )
-				radSprites[ k ] = nil
+				DeleteSprite(v.spr)
+				radSprites[k] = nil
 			end
 		end
 	end
 end
 
-function radar_main( e )
-	if radarState == 'init' then
-		createSprites()
-		radarState = 'done'
-		return
+function radar_main(e)
+
+	if status[e] == "init" then
+		radarSprite[e] = CreateSprite(LoadImage(radar[e].radar_image))
+		SetSpriteDepth(radarSprite[e],100)
+		SetSpriteColor(radarSprite[e],0,0,0,0)
+		SizeSpriteCentred(radarSprite[e], radar[e].size, radar[e].size * g_base_ratio )
+		radarRngCorrect[e] = radar[e].range / 3000
+		status[e] = "endinit"
 	end
-	
+
+	----------
+	CurrentlyHeldWeaponID = GetPlayerWeaponID()
+	if radar[e].display_mode == 1 then
+		radarMakeInvisible = 0
+	end
+	if radar[e].display_mode == 2 then
+		if CurrentlyHeldWeaponID == GetWeaponID(radar[e].selected_weapon) then 
+			--DISPLAY OVERLAY
+			radarMakeInvisible = 0
+		end
+		if CurrentlyHeldWeaponID ~= GetWeaponID(radar[e].selected_weapon) then 
+			--HIDE OVERLAY
+			radarMakeInvisible = 1						
+		end
+	end		
+	----------
+
 	if radarMakeInvisible == 0 then 
-		if not radarShowing then
-			SetSpritePosition( radarSprite, radarx, radary )
+		if radarShowing == false then
+			SetSpriteColor(radarSprite[e],255,255,255,255)
+			SetSpritePosition(radarSprite[e],radar[e].screenx,radar[e].screeny)
 			radarShowing = true
 		end
-		if radarStyle == 1 then
-			SetSpriteAngle( radarSprite, -g_PlayerAngY )
+		if radar[e].style == 1 then
+			SetSpriteAngle(radarSprite[e],-g_PlayerAngY)
 		end
-	else
-		if radarShowing then
-			SetSpritePosition( radarSprite, 200, 200 )
-			for _, v in pairs( radSprites ) do	
-				SetSpritePosition( v.spr, 200, 200 )
-			end
+		hideSprites[e] = 0
+	end
+	if radarMakeInvisible == 1 then
+		if radarShowing == true then		
+			SetSpritePosition(radarSprite[e],1000,1000)
+			SetSpriteColor(radarSprite[e],0,0,0,0)
 			radarShowing = false
 		end
-		return
+		hideSprites[e] = 1
 	end
 	
 	if g_Time > timer then
-		timer = g_Time + 100  -- do 10 times a second
-	
-		local entlist = U.ClosestEntities( radarRange )
-		
-		-- first delete any sprites we don't need anymore
-		deleteTargets( entlist )
-
-		-- now create sprites as needed
-		for _, k in pairs( entlist ) do
-			local typ = isEnemy( k )
-			if typ ~= nil and
-			   radSprites[ k ] == nil then
-				radSprites[ k ] = makeSprite( typ )
+		timer = g_Time + 100  			-- do 10 times per second	
+		local entlist = U.ClosestEntities(radar[e].range)		
+		deleteTargets(entlist)			-- delete any sprites we don't need anymore		
+		for _, k in pairs(entlist) do	-- create sprites as needed
+			local typ = isEnemy(k)
+			local EntityAL = GetEntityAllegiance(k)
+			if typ ~= nil and radSprites[k] == nil then			
+				if typ == 'red' and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image) end
+				-- Check for Allegiances --				
+				if typ == 'red' and EntityAL == 1 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
+				if typ == 'green' and EntityAL == 1 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
+				if typ == 'green' and EntityAL == 2 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
+				if typ == 'green' and g_LegacyNPC == 0 and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
+				if typ == 'green' and g_LegacyNPC == 1 and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image) end
 			end
-			if radSprites[ k ] == nil and
-			   isObjective ~= nil then
-				local typ = isObjective( k )
+			if radSprites[k] == nil and
+				isObjective ~= nil then
+				local typ = isObjective(k)
 				if typ ~= nil then
-					radSprites[ k ] = makeSprite( lower( typ ) ) 
+					if typ == 'red' then radSprites[k] = makeSprite(lower(typ),radar[e].red_blip_image) end
+					if typ == 'green' then radSprites[k] = makeSprite(lower(typ),radar[e].green_blip_image) end
+					if typ == 'blue' then radSprites[k] = makeSprite(lower(typ),radar[e].blue_blip_image) end
+					if typ == 'yellow' then radSprites[k] = makeSprite(lower(typ),radar[e].yellow_blip_image) end
+					if typ == 'white' then radSprites[k] = makeSprite(lower(typ),radar[e].white_blip_image) end
+					if typ == 'purple' then radSprites[k] = makeSprite(lower(typ),radar[e].purple_blip_image) end	
+					if typ == 'orange' then radSprites[k] = makeSprite(lower(typ),radar[e].orange_blip_image) end					
 				end
-			end
+			end			
 		end
 	end
 	
 	-- finally display the sprites
-	for k, v in pairs( radSprites ) do
-		local Ent = gEnt[ k ]
-		if Ent ~= nil then
+	for k, v in pairs(radSprites) do
+		local Ent = gEnt[k] 
+		if Ent ~= nil then					
 			local x = g_PlayerPosX - Ent.x
 			local z = g_PlayerPosZ - Ent.z
 			local angle = atan( z , x ) + -90 * 0.0174533 + rad( g_PlayerAngY )
 			dist = sqrt( x * x + z * z  )
-			if dist > 2576 * radarRngCorrect then
-				dist = 2576 * radarRngCorrect
+			if dist > 2576 * radarRngCorrect[e] then
+				dist = 2576 * radarRngCorrect[e]
 			end
-			dist = dist / 200 / radarRngCorrect
-			x = radarx +  sin( angle ) * ( dist / g_base_ratio ) * radarSize / 15 * g_aspectXcorrect
-			z = radary +  cos( angle ) * ( dist ) * radarSize / 15 * g_aspectYcorrect
-			SetSpritePosition( v.spr, x, z )
+			dist = dist / 200 / radarRngCorrect[e]
+			x = radar[e].screenx + sin(angle) * (dist / g_base_ratio ) * radar[e].size / 15 * g_aspectXcorrect
+			z = radar[e].screeny + cos(angle) * (dist) * radar[e].size / 15 * g_aspectYcorrect
+			if hideSprites[e] == 0 then	SetSpritePosition(v.spr,x,z) end
+			if hideSprites[e] == 1 then	SetSpritePosition(v.spr,200,200) end
 		else
-			SetSpritePosition( v.spr, 200, 200 )
+			SetSpritePosition(v.spr,200,200)
 		end
+	end	
+end	
+
+function makeSprite(typ,imageRef)
+	local sprite = nil
+	if typ == 'red' then
+		sprite = CreateSprite(LoadImage(imageRef))
+	elseif
+		typ == 'blue' then
+		sprite = CreateSprite(LoadImage(imageRef))
+	elseif
+		typ == 'green' then
+		sprite = CreateSprite(LoadImage(imageRef))
+	elseif
+		typ == 'yellow' then
+		sprite = CreateSprite(LoadImage(imageRef))
+	elseif
+		typ == 'white' then
+		sprite = CreateSprite(LoadImage(imageRef))
+	elseif
+		typ == 'purple' then
+		sprite = CreateSprite(LoadImage(imageRef))
+	elseif
+		typ == 'orange' then
+		sprite = CreateSprite(LoadImage(imageRef))
+	end	
+	if sprite ~= nil then
+		SizeSpriteCentred( sprite, 0.5, 0.5 * g_base_ratio )
+		return { spr = sprite, typ = typ }
 	end
 end

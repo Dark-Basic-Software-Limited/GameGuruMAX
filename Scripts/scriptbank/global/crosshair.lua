@@ -1,4 +1,4 @@
--- Crosshair v12 by Necrym59
+-- Crosshair v14 by Necrym59
 -- DESCRIPTION: A global behavior to allow for an adaptive crosshair/hitmarker in gameplay. 
 -- DESCRIPTION: [VIEW_RANGE=1000(0,3000)]
 -- DESCRIPTION: [CROSSHAIR_IMAGEFILE$="imagebank\\crosshairs\\crosshair.dds"]
@@ -92,7 +92,9 @@ function crosshair_main(e)
 					table.insert(_G[tableName[e]],n)
 				end
 			end
-		end	
+		end
+		SetSpriteColor(sp_crosshair,0,0,0,0)
+		SetSpriteColor(sp_hitmarker,0,0,0,0)		
 		
 		checktimer[e] = g_Time + 150
 		status[e] = "mouseplay"
@@ -148,7 +150,7 @@ function crosshair_main(e)
 			end	
 			if cHit[e] == 1 then
 				hitfader[e] = 255			
-				SetSpriteColor(sp_hitmarker,255,255,255,hitfader[e])			
+				SetSpriteColor(sp_hitmarker,255,0,0,hitfader[e])
 			else
 				SetSpriteColor(sp_hitmarker,0,0,0,0)
 				cEnt[e] = 0
