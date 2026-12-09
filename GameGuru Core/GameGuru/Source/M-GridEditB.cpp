@@ -45221,6 +45221,9 @@ void load_storyboard(char *name)
 		ReloadLensFlareImages();
 	}
 
+	// tree textures are found through the writables redirect, which now points at this project
+	GGTrees_ReloadTextures();
+
 	// project can bounce between stock and remote resources, so always reload on new storyboard project load
 	common_mustreload_foreachnewproject();
 

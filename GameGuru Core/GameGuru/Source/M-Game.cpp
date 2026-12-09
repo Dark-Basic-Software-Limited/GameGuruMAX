@@ -306,6 +306,11 @@ void game_createnavmeshfromlevel ( bool bForceGeneration )
 {
 	bool bStandalone = bForceGeneration;
 
+	// must still reset nav mesh system for new run (blocker list), cached vertices or not
+	g_RecastDetour.ResetBlockerSystem();
+	g_RecastDetour.ResetTokenDropSystem();
+	g_RecastDetour.SetWaterTableY(t.terrain.waterliney_f);
+
 	if (bStandalone)
 	{
 		//PE: Check if we got the raw pVertices size numVertices,  under fpm name.
@@ -425,11 +430,6 @@ void game_createnavmeshfromlevel ( bool bForceGeneration )
 
 	// toggling trees means recalcing for tree obstacles
 	dSuperHash += (int)t.terrain.waterliney_f;
-
-	// must still reset nav mesh system for new run (blocker list)
-	g_RecastDetour.ResetBlockerSystem();
-	g_RecastDetour.ResetTokenDropSystem();
-	g_RecastDetour.SetWaterTableY(t.terrain.waterliney_f);
 
 	// exit early if no change detected in static arrangement
 	static double dLastSuperHash = -1;
@@ -567,6 +567,8 @@ void game_createnavmeshfromlevel ( bool bForceGeneration )
 	// all static objects in level
 	if (bIgnoreStaticStuff == false)
 	{
+		// the OBJ in the temp object, so entities sharing one load it once
+		char pNavMeshOBJLoaded[MAX_PATH] = "";
 		for (int e = 1; e <= g.entityelementlist; e++)
 		{
 			if (t.entityelement[e].staticflag == 1)
@@ -609,6 +611,7 @@ void game_createnavmeshfromlevel ( bool bForceGeneration )
 						int newobj = g.tempobjectoffset + 1;
 						if (ObjectExist(newobj)) DeleteObject(newobj);
 						MakeObjectCylinder(newobj, 1);
+						pNavMeshOBJLoaded[0] = 0;
 
 						t.tSizeY_f = ObjectSizeY(iObj, 1);
 
@@ -673,8 +676,12 @@ void game_createnavmeshfromlevel ( bool bForceGeneration )
 							if (FileExist(pOBJCollisionMesh) == 1)
 							{
 								// can optimize this by keeping the low poly OBJ, perhaps add to DBO as a LOD??
-								if (ObjectExist(g.temp2objectoffset) == 1) DeleteObject(g.temp2objectoffset);
-								LoadObject (pOBJCollisionMesh, g.temp2objectoffset);
+								if (stricmp(pOBJCollisionMesh, pNavMeshOBJLoaded) != 0 || ObjectExist(g.temp2objectoffset) == 0)
+								{
+									if (ObjectExist(g.temp2objectoffset) == 1) DeleteObject(g.temp2objectoffset);
+									LoadObject (pOBJCollisionMesh, g.temp2objectoffset);
+									strcpy(pNavMeshOBJLoaded, pOBJCollisionMesh);
+								}
 								iObjToUseForNavMesh = g.temp2objectoffset;
 								RotateObject(iObjToUseForNavMesh, ObjectAngleX(iObj), ObjectAngleY(iObj), ObjectAngleZ(iObj));
 								ScaleObject(iObjToUseForNavMesh, ObjectScaleX(iObj), ObjectScaleY(iObj), ObjectScaleZ(iObj));
@@ -2258,6 +2265,8 @@ void game_masterroot_gameloop_initcode(int iUseVRTest)
 	extern bool bHideWeaponsSmoke;
 	bHideWeaponsMuzzle = false;
 	bHideWeaponsSmoke = false;
+	extern bool bWeaponArmsFreeze;
+	bWeaponArmsFreeze = false;
 
 	// The map bounds can optionally be shown in testgame.
 	extern void TestLevel_ToggleBoundary(bool, bool);
@@ -2963,7 +2972,8 @@ void game_masterroot_gameloop_afterloopcode(int iUseVRTest)
 	extern bool bHideWeaponsSmoke;
 	bHideWeaponsMuzzle = false;
 	bHideWeaponsSmoke = false;
-
+	extern bool bWeaponArmsFreeze;
+	bWeaponArmsFreeze = false;
 }
 
 bool game_masterroot_levelloop_initcode(int iUseVRTest)
