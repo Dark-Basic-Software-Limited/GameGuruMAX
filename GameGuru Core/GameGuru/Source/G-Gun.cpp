@@ -1464,26 +1464,37 @@ void gun_control ( void )
 	float fGunAnimSpeedFast = 130.0f * t.gun[t.gunid].keyframespeed_f;
 	float fGunAnimSpeedSlow = 5.0f * t.gun[t.gunid].keyframespeed_f;
 
-	// Jump will slow down gun animation
-	if (  t.playercontrol.jumpmode == 1 && t.tidleormoving == 1 ) 
+	// Extra control when gun has been anim-frozen
+	extern bool bWeaponArmsFreeze;
+	if (bWeaponArmsFreeze == true)
 	{
-		//  slow right down if jumping
-		if (  t.genericgunanimspeed_f == fGunAnimSpeedFast ) 
-		{
-			t.currentgunanimspeed_f = t.genericgunanimspeed_f;
-			gun_SetObjectSpeed (  t.currentgunobj,t.currentgunanimspeed_f );
-		}
-		t.genericgunanimspeed_f = fGunAnimSpeedSlow;
+		t.genericgunanimspeed_f = 0.0f;
+		t.currentgunanimspeed_f = t.genericgunanimspeed_f;
+		gun_SetObjectSpeed(t.currentgunobj, t.currentgunanimspeed_f);
 	}
 	else
 	{
-		//  regular speed for all weapon animations
-		if (  t.genericgunanimspeed_f == fGunAnimSpeedSlow ) 
+		// Jump will slow down gun animation
+		if (t.playercontrol.jumpmode == 1 && t.tidleormoving == 1)
 		{
-			t.currentgunanimspeed_f = t.genericgunanimspeed_f;
-			gun_SetObjectSpeed (  t.currentgunobj,t.currentgunanimspeed_f );
+			//  slow right down if jumping
+			if (t.genericgunanimspeed_f == fGunAnimSpeedFast)
+			{
+				t.currentgunanimspeed_f = t.genericgunanimspeed_f;
+				gun_SetObjectSpeed(t.currentgunobj, t.currentgunanimspeed_f);
+			}
+			t.genericgunanimspeed_f = fGunAnimSpeedSlow;
 		}
-		t.genericgunanimspeed_f = fGunAnimSpeedFast;
+		else
+		{
+			//  regular speed for all weapon animations
+			if (t.genericgunanimspeed_f == fGunAnimSpeedSlow)
+			{
+				t.currentgunanimspeed_f = t.genericgunanimspeed_f;
+				gun_SetObjectSpeed(t.currentgunobj, t.currentgunanimspeed_f);
+			}
+			t.genericgunanimspeed_f = fGunAnimSpeedFast;
+		}
 	}
 
 	//  Zoom To/From Animations (show/hide)

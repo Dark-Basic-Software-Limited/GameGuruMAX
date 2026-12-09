@@ -11511,9 +11511,9 @@ void GGTerrain_CheckMaterialUsed(wiGraphics::CommandList cmd)
 				bMaterialUsed[mat-1] = true;
 		}
 
-		for (int x = 0; x < GGTERRAIN_MATERIALMAP_SIZE; x++)
+		for (int y = 0; y < GGTERRAIN_MATERIALMAP_SIZE; y++)
 		{
-			for (int y = 0; y < GGTERRAIN_MATERIALMAP_SIZE; y++)
+			for (int x = 0; x < GGTERRAIN_MATERIALMAP_SIZE; x++)
 			{
 				//uint8_t mat = GGTerrain_GetMaterialIndex(x, y);
 				uint32_t index = y * GGTERRAIN_MATERIALMAP_SIZE + x;

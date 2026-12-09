@@ -1,4 +1,4 @@
--- Door Sliding v36 - Necrym59 and Lee
+-- Door Sliding v37 - Necrym59 and Lee and Hailee
 -- DESCRIPTION: Open and close a sliding door. 
 -- DESCRIPTION: [MOVE_ANGLE=0(0,360)] 
 -- DESCRIPTION: [MOVE_DISTANCE=90] 
@@ -89,7 +89,7 @@ function door_sliding_properties( e, move_angle, move_distance, move_delay, move
 		-- this can happen if older level using older script with deranged params
 		door.door_type = 'Auto'
 	end
-end 
+end
 
 function door_sliding_init( e )
 	g_door_sliding[ e ] = { mode         	= 'init',
@@ -121,7 +121,9 @@ function door_sliding_init( e )
 	status[e] = "init"
 	hl_icon[e] = 0
 	hl_imgwidth[e] = 0
-	hl_imgheight[e] = 0		
+	hl_imgheight[e] = 0
+	g_door_sliding[e].alwaysactive = GetEntityAlwaysActive(e) -- the editor's Always Active choice (see the end of door_sliding_main)
+	g_door_sliding[e].awake = 1
 	SetEntityAlwaysActive(e,1)
 	------------------------------------------------------
 	local door = g_door_sliding[ e ]
@@ -427,5 +429,16 @@ function door_sliding_main(e)
 				door.blocking = 1
 			end
 		end
-	end	
+	end
+
+	-- logic cost: the engine pauses an object's logic while the player is over 750 units away unless it is Always Active.
+	-- A closed, idle Auto or Manual door that has placed its navmesh blocker can be paused (it only acts within door_range,
+	-- 500 at most), so it goes back to the editor's Always Active choice. A Switched door, or one opening, open, closing or
+	-- waiting to close, keeps running so a remote switch, the navmesh blocker and the close timer work at any distance.
+	local awake = 1
+	if door.door_type ~= 'Switched' and door.mode == 'closed' and door.blocking == 0 then awake = door.alwaysactive or 0 end
+	if door.awake ~= awake then
+		door.awake = awake
+		SetEntityAlwaysActive(e,awake)
+	end
 end

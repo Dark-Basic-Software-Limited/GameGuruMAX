@@ -4195,6 +4195,7 @@ int SetEntityPathRotationMode (lua_State *L)
 		int mode = lua_tonumber(L, 2);
 		t.charanimstates[t.tcharanimindex].iRotationAlongPathMode = mode;
 	}
+	return 0;
 }
 
 int RDIsWithinMesh(lua_State *L)
@@ -5107,6 +5108,7 @@ int SetSpriteOffset(lua_State *L)
 
 		if (x == -1 && y == -1) return 0;
 
+		// a -1 side follows the image's aspect, with no integer screen ratio (2 at 21:9, #504)
 		if (x != -1)
 		{
 			x = (x * g_dwScreenWidth) / 100.0f;
@@ -5119,13 +5121,13 @@ int SetSpriteOffset(lua_State *L)
 			if (x == -1)
 			{
 				float perc = (y / ImageHeight(GetSpriteImage(iID))) * 100.0f;
-				x = ((perc * ImageWidth(GetSpriteImage(iID))) / 100.0f) * (g_dwScreenWidth / g_dwScreenHeight);
+				x = ((perc * ImageWidth(GetSpriteImage(iID))) / 100.0f);
 			}
 		}
 		else
 		{
 			float perc = (x / ImageWidth(GetSpriteImage(iID))) * 100.0f;
-			y = ((perc * ImageHeight(GetSpriteImage(iID))) / 100.0f) * (g_dwScreenWidth / g_dwScreenHeight);
+			y = ((perc * ImageHeight(GetSpriteImage(iID))) / 100.0f);
 		}
 
 		if (SpriteExist (iID) == 1)
@@ -5169,6 +5171,7 @@ int SetSpriteSize ( lua_State *L )
 
 		if (sizeX == -1 && sizeY == -1) return 0;
 
+		// a -1 side follows the image's aspect, with no integer screen ratio (2 at 21:9, #504)
 		if (sizeX != -1)
 		{
 			sizeX = (sizeX * g_dwScreenWidth) / 100.0f;
@@ -5181,7 +5184,7 @@ int SetSpriteSize ( lua_State *L )
 			if (sizeX == -1)
 			{
 				float perc = (sizeY / ImageHeight(GetSpriteImage(iID))) * 100.0f;
-				sizeX = ((perc * ImageWidth(GetSpriteImage(iID))) / 100.0f) * (g_dwScreenWidth / g_dwScreenHeight);
+				sizeX = ((perc * ImageWidth(GetSpriteImage(iID))) / 100.0f);
 			}
 		}
 		else
@@ -5196,7 +5199,7 @@ int SetSpriteSize ( lua_State *L )
 	//		sprintf(tmp, "g_dwScreenWidth: %d", g_dwScreenWidth); // 1920
 	//		MessageBox(NULL, tmp, "g_dwScreenWidth", MB_TOPMOST | MB_OK);
 			float perc = (sizeX / ImageWidth(GetSpriteImage(iID))) * 100.0f;
-			sizeY = ((perc * ImageHeight(GetSpriteImage(iID))) / 100.0f) * (g_dwScreenWidth / g_dwScreenHeight);
+			sizeY = ((perc * ImageHeight(GetSpriteImage(iID))) / 100.0f);
 		}
 
 		if (SpriteExist (iID) == 1)
@@ -5973,6 +5976,7 @@ int LimitSwimmingVerticalMovement(lua_State* L)
 
 	int value = lua_tonumber(L, 1);
 	ODESwimmingLimitVertical(value);
+	return 0;
 }
 
 
@@ -7540,6 +7544,7 @@ int TriggerWaterSplash(lua_State* L)
 	#ifdef WICKEDENGINE
 	g_iBlendMode = storage;
 	#endif
+	return 0;
 }
 int PlayFootfallSound ( lua_State *L )
 {
@@ -7612,6 +7617,7 @@ int SetWorldGravity(lua_State* L)
 	float fall = lua_tonumber(L, 4);
 
 	ODESetWorldGravity(x, y, z, fall);
+	return 0;
 }
 
 // Set Shader Values
@@ -11671,6 +11677,7 @@ int GetMaterialData(lua_State *L, int mode)
 		lua_pushnumber(L, fResult);
 		return 1;
 	}
+	return 0;
 }
 int SetEntityBaseColor (lua_State *L) { return SetMaterialData (L, 0); }
 int GetEntityBaseColor (lua_State *L) { return GetMaterialData (L, 0); }
@@ -11809,6 +11816,24 @@ int GetWeaponArmsVisible(lua_State* L)
 	return 1;
 }
 
+int SetWeaponArmsFreeze(lua_State* L)
+{
+	lua = L;
+	int n = LUA_GETTOP(L);
+	if (n < 1) return 0;
+	extern bool bWeaponArmsFreeze;
+	bWeaponArmsFreeze = lua_tonumber(L, 1);
+	return 1;
+}
+
+int GetWeaponArmsFreeze(lua_State* L)
+{
+	lua = L;
+	extern bool bWeaponArmsFreeze;
+	lua_pushboolean(L, bWeaponArmsFreeze);
+	return 1;
+}
+
 int IsPlayerInGame(lua_State* L) 
 { 
 	bool bInGame = t.game.gameloop > 0 && t.game.titleloop == 0; 
@@ -11927,6 +11952,7 @@ int PromptGuruMeditation(lua_State * L)
 	if (n < 1) return 0;
 	t.luaglobal.gurumeditationprompttime = Timer();
 	t.luaglobal.gurumeditationprompt_s = lua_tostring(L, 1);
+	return 0;
 }
 
 
@@ -12357,6 +12383,7 @@ int int_core_sendmessagenone(lua_State* L, eInternalCommandNames eInternalComman
 		case enum_losegame: lua_losegame(); break;
 		case enum_musicstop: lua_musicstop(); break;
 	}
+	return 0;
 }
 int SendMessage_startgame(lua_State* L) { return int_core_sendmessagenone(L, enum_startgame); }
 int SendMessage_loadgame(lua_State* L) { return int_core_sendmessagenone(L, enum_loadgame); }
@@ -14624,6 +14651,8 @@ void addFunctions()
 
 	lua_register(lua, "SetWeaponArmsVisible", SetWeaponArmsVisible);
 	lua_register(lua, "GetWeaponArmsVisible", GetWeaponArmsVisible);
+	lua_register(lua, "SetWeaponArmsFreeze", SetWeaponArmsFreeze);
+	lua_register(lua, "GetWeaponArmsFreeze", GetWeaponArmsFreeze);
 
 	lua_register(lua, "GetEntityInZoneWithFilter", GetEntityInZoneWithFilter);
 	lua_register(lua, "IsPointWithinZone", IsPointWithinZone);
