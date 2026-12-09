@@ -11816,6 +11816,24 @@ int GetWeaponArmsVisible(lua_State* L)
 	return 1;
 }
 
+int SetWeaponArmsFreeze(lua_State* L)
+{
+	lua = L;
+	int n = LUA_GETTOP(L);
+	if (n < 1) return 0;
+	extern bool bWeaponArmsFreeze;
+	bWeaponArmsFreeze = lua_tonumber(L, 1);
+	return 1;
+}
+
+int GetWeaponArmsFreeze(lua_State* L)
+{
+	lua = L;
+	extern bool bWeaponArmsFreeze;
+	lua_pushboolean(L, bWeaponArmsFreeze);
+	return 1;
+}
+
 int IsPlayerInGame(lua_State* L) 
 { 
 	bool bInGame = t.game.gameloop > 0 && t.game.titleloop == 0; 
@@ -14633,6 +14651,8 @@ void addFunctions()
 
 	lua_register(lua, "SetWeaponArmsVisible", SetWeaponArmsVisible);
 	lua_register(lua, "GetWeaponArmsVisible", GetWeaponArmsVisible);
+	lua_register(lua, "SetWeaponArmsFreeze", SetWeaponArmsFreeze);
+	lua_register(lua, "GetWeaponArmsFreeze", GetWeaponArmsFreeze);
 
 	lua_register(lua, "GetEntityInZoneWithFilter", GetEntityInZoneWithFilter);
 	lua_register(lua, "IsPointWithinZone", IsPointWithinZone);

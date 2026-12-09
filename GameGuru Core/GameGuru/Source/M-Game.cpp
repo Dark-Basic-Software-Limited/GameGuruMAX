@@ -2265,6 +2265,8 @@ void game_masterroot_gameloop_initcode(int iUseVRTest)
 	extern bool bHideWeaponsSmoke;
 	bHideWeaponsMuzzle = false;
 	bHideWeaponsSmoke = false;
+	extern bool bWeaponArmsFreeze;
+	bWeaponArmsFreeze = false;
 
 	// The map bounds can optionally be shown in testgame.
 	extern void TestLevel_ToggleBoundary(bool, bool);
@@ -2970,7 +2972,8 @@ void game_masterroot_gameloop_afterloopcode(int iUseVRTest)
 	extern bool bHideWeaponsSmoke;
 	bHideWeaponsMuzzle = false;
 	bHideWeaponsSmoke = false;
-
+	extern bool bWeaponArmsFreeze;
+	bWeaponArmsFreeze = false;
 }
 
 bool game_masterroot_levelloop_initcode(int iUseVRTest)

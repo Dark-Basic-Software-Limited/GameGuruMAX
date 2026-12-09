@@ -3,6 +3,22 @@
   "WorkspaceRootPath": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\G-Gun.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Source\\G-Gun.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-Game.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Source\\M-Game.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C5451FF8-7264-4300-9F2D-325FE8301E51}|Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{C5451FF8-7264-4300-9F2D-325FE8301E51}|Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.vcxproj|solutionrelative:Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\wickedcalls.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:Guru-WickedMAX\\wickedcalls.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-Entity.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Source\\M-Entity.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
@@ -17,10 +33,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{8BA32D12-D5B1-412B-967A-C329376CBEC6}|Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDK\\Image\\Image.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{8BA32D12-D5B1-412B-967A-C329376CBEC6}|Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDK\\Image\\Image.vcxproj|solutionrelative:Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{C5451FF8-7264-4300-9F2D-325FE8301E51}|Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{C5451FF8-7264-4300-9F2D-325FE8301E51}|Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.vcxproj|solutionrelative:Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{3B7BC9B2-3FDB-4129-A700-59F05B480293}|Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDK\\Input\\Input.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Input\\CInputC.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -141,10 +153,6 @@
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:GameGuru\\Imgui\\imgui_gg_dx11.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\wickedcalls.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:Guru-WickedMAX\\wickedcalls.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-GridEdit.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Source\\M-GridEdit.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
@@ -177,10 +185,6 @@
       "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Imgui\\imgui_gg_dx11.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-Game.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Source\\M-Game.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\GPUParticles.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:Guru-WickedMAX\\GPUParticles.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
@@ -195,10 +199,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-CharacterCreatorPlus.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Source\\M-CharacterCreatorPlus.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\G-Gun.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|solutionrelative:GameGuru\\Source\\G-Gun.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{76AA3D37-3252-4785-9334-3FC6B8CC07DE}|Guru-WickedMAX\\Template_Windows.vcxproj|D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-Physics.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -792,43 +792,19 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 2,
               "Title": "DarkLUA.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp",
               "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp",
               "RelativeToolTip": "Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\DarkLUA\\DarkLUA.cpp",
-              "ViewState": "AgIAAOEpAAAAAAAAAAAwwPApAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAkuAAAAAAAAAAArwBAuAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-11-10T14:30:34.424Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 39,
-              "Title": "M-GridEdit.cpp",
-              "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-GridEdit.cpp",
-              "RelativeDocumentMoniker": "GameGuru\\Source\\M-GridEdit.cpp",
-              "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-GridEdit.cpp",
-              "RelativeToolTip": "GameGuru\\Source\\M-GridEdit.cpp",
-              "ViewState": "AgIAAHEuAAAAAAAAAAAewHcuAAAUAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.429Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "CImageC.cpp",
-              "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
-              "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
-              "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
-              "RelativeToolTip": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
-              "ViewState": "AgIAADoLAAAAAAAAAAAmwEMLAAAhAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.429Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 40,
+              "DocumentIndex": 42,
               "Title": "M-GridEditB.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Include\\M-GridEditB.h",
               "RelativeDocumentMoniker": "GameGuru\\Include\\M-GridEditB.h",
@@ -840,7 +816,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 41,
+              "DocumentIndex": 43,
               "Title": "M-LUA.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Include\\M-LUA.h",
               "RelativeDocumentMoniker": "GameGuru\\Include\\M-LUA.h",
@@ -852,7 +828,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 42,
+              "DocumentIndex": 44,
               "Title": "G-Entity.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\G-Entity.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\G-Entity.cpp",
@@ -864,7 +840,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 43,
+              "DocumentIndex": 45,
               "Title": "M-LUA.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-LUA.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\M-LUA.cpp",
@@ -876,7 +852,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 8,
               "Title": "CInputC.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Input\\CInputC.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Input\\CInputC.cpp",
@@ -888,7 +864,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 6,
               "Title": "M-GridEditB.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-GridEditB.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\M-GridEditB.cpp",
@@ -896,12 +872,11 @@
               "RelativeToolTip": "GameGuru\\Source\\M-GridEditB.cpp",
               "ViewState": "AgIAANJkAAAAAAAAAAAEwNtkAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.5Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-10T14:30:34.5Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 44,
+              "DocumentIndex": 46,
               "Title": "main.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\main.cpp",
               "RelativeDocumentMoniker": "Guru-WickedMAX\\main.cpp",
@@ -913,7 +888,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 45,
+              "DocumentIndex": 47,
               "Title": "Common-Keys.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Include\\Common-Keys.h",
               "RelativeDocumentMoniker": "GameGuru\\Include\\Common-Keys.h",
@@ -925,7 +900,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 46,
+              "DocumentIndex": 48,
               "Title": "imgui_gg_dx11.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Imgui\\imgui_gg_dx11.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Imgui\\imgui_gg_dx11.cpp",
@@ -937,19 +912,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 47,
+              "DocumentIndex": 1,
               "Title": "M-Game.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-Game.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\M-Game.cpp",
               "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-Game.cpp",
               "RelativeToolTip": "GameGuru\\Source\\M-Game.cpp",
-              "ViewState": "AgIAAJURAAAAAAAAAAAAwJ0RAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAEoLAAAAAAAAAAArwJ0LAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-11-10T14:30:34.89Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 5,
               "Title": "M-MapFile.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-MapFile.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\M-MapFile.cpp",
@@ -957,12 +932,11 @@
               "RelativeToolTip": "GameGuru\\Source\\M-MapFile.cpp",
               "ViewState": "AgIAAIADAAAAAAAAAAAAAIYDAAAcAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.89Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-10T14:30:34.89Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 4,
               "Title": "M-Entity.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-Entity.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\M-Entity.cpp",
@@ -970,24 +944,60 @@
               "RelativeToolTip": "GameGuru\\Source\\M-Entity.cpp",
               "ViewState": "AgIAAAgcAAAAAAAAAAAUwBUcAAAdAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.968Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-10T14:30:34.968Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 38,
+              "DocumentIndex": 3,
               "Title": "wickedcalls.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\wickedcalls.cpp",
               "RelativeDocumentMoniker": "Guru-WickedMAX\\wickedcalls.cpp",
               "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\wickedcalls.cpp",
               "RelativeToolTip": "Guru-WickedMAX\\wickedcalls.cpp",
-              "ViewState": "AgIAAGweAAAAAAAAAAAwwHkeAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAIEAAAAAAAAAAAArwJQAAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-11-10T14:30:34.359Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 48,
+              "DocumentIndex": 0,
+              "Title": "G-Gun.cpp",
+              "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\G-Gun.cpp",
+              "RelativeDocumentMoniker": "GameGuru\\Source\\G-Gun.cpp",
+              "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\G-Gun.cpp",
+              "RelativeToolTip": "GameGuru\\Source\\G-Gun.cpp",
+              "ViewState": "AgIAALMFAAAAAAAAAAAkwLwFAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-10T14:30:34.937Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "CImageC.cpp",
+              "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
+              "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
+              "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
+              "RelativeToolTip": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Image\\CImageC.cpp",
+              "ViewState": "AgIAADoLAAAAAAAAAAAmwEMLAAAhAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-10T14:30:34.429Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 41,
+              "Title": "M-GridEdit.cpp",
+              "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-GridEdit.cpp",
+              "RelativeDocumentMoniker": "GameGuru\\Source\\M-GridEdit.cpp",
+              "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-GridEdit.cpp",
+              "RelativeToolTip": "GameGuru\\Source\\M-GridEdit.cpp",
+              "ViewState": "AgIAAHEuAAAAAAAAAAAewHcuAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-10T14:30:34.429Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 49,
               "Title": "GPUParticles.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\GPUParticles.cpp",
               "RelativeDocumentMoniker": "Guru-WickedMAX\\GPUParticles.cpp",
@@ -999,7 +1009,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 49,
+              "DocumentIndex": 50,
               "Title": "master.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Guru-WickedMAX\\master.cpp",
               "RelativeDocumentMoniker": "Guru-WickedMAX\\master.cpp",
@@ -1011,7 +1021,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 10,
               "Title": "wiGraphicsDevice_DX11.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiGraphicsDevice_DX11.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiGraphicsDevice_DX11.cpp",
@@ -1023,7 +1033,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 50,
+              "DocumentIndex": 51,
               "Title": "M-LUA-Entity.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-LUA-Entity.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\M-LUA-Entity.cpp",
@@ -1035,7 +1045,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 51,
+              "DocumentIndex": 52,
               "Title": "M-CharacterCreatorPlus.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\M-CharacterCreatorPlus.cpp",
               "RelativeDocumentMoniker": "GameGuru\\Source\\M-CharacterCreatorPlus.cpp",
@@ -1047,25 +1057,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 9,
               "Title": "CSoundC.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Sound\\CSoundC.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Sound\\CSoundC.cpp",
               "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Sound\\CSoundC.cpp",
               "RelativeToolTip": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Sound\\CSoundC.cpp",
               "ViewState": "AgIAAHkFAAAAAAAAAAArwHkFAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.937Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 52,
-              "Title": "G-Gun.cpp",
-              "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\G-Gun.cpp",
-              "RelativeDocumentMoniker": "GameGuru\\Source\\G-Gun.cpp",
-              "ToolTip": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Source\\G-Gun.cpp",
-              "RelativeToolTip": "GameGuru\\Source\\G-Gun.cpp",
-              "ViewState": "AgIAABEQAAAAAAAAAAAlwBoQAAAMAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-11-10T14:30:34.937Z"
             },
@@ -1095,7 +1093,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 11,
               "Title": "wiInitializer.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiInitializer.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiInitializer.cpp",
@@ -1143,7 +1141,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 12,
               "Title": "CError.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Error\\CError.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Error\\CError.cpp",
@@ -1179,7 +1177,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 13,
               "Title": "DBOFormat.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\DBOFormat\\DBOFormat.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\DBOFormat\\DBOFormat.cpp",
@@ -1227,7 +1225,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 14,
               "Title": "BulletPhysics.CPP",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Bullet\\BulletPhysics.CPP",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Bullet\\BulletPhysics.CPP",
@@ -1299,7 +1297,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 16,
               "Title": "DBDLLCore.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Core\\DBDLLCore.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Core\\DBDLLCore.cpp",
@@ -1311,7 +1309,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 15,
               "Title": "GGVR.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\GGVR\\GGVR.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\GGVR\\GGVR.cpp",
@@ -1323,7 +1321,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 17,
               "Title": "wiScene.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiScene.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiScene.cpp",
@@ -1407,7 +1405,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 19,
               "Title": "MainComponent.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\MainComponent.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\MainComponent.cpp",
@@ -1419,7 +1417,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 18,
               "Title": "RenderPath3D.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\RenderPath3D.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\RenderPath3D.cpp",
@@ -1443,7 +1441,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 20,
               "Title": "RenderPath2D.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\RenderPath2D.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\RenderPath2D.cpp",
@@ -1455,7 +1453,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 36,
+              "DocumentIndex": 39,
               "Title": "wiGraphicsDevice_DX11.h",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiGraphicsDevice_DX11.h",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiGraphicsDevice_DX11.h",
@@ -1491,7 +1489,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 21,
               "Title": "CError.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Error\\CError.h",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Error\\CError.h",
@@ -1503,7 +1501,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 23,
               "Title": "DarkLUA.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Include\\DarkLUA.h",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Include\\DarkLUA.h",
@@ -1515,7 +1513,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 22,
               "Title": "CObjectsC.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Objects\\CObjectsC.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Objects\\CObjectsC.cpp",
@@ -1527,7 +1525,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 24,
               "Title": "CAnimation.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Animation\\CAnimation.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Animation\\CAnimation.cpp",
@@ -1539,7 +1537,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 25,
               "Title": "CGfxC.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Setup\\CGfxC.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Setup\\CGfxC.cpp",
@@ -1587,7 +1585,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 26,
               "Title": "wiScene.h",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiScene.h",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiScene.h",
@@ -1611,7 +1609,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 27,
               "Title": "PerfCounters.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\Enhancements\\PerfCounters.h",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\Enhancements\\PerfCounters.h",
@@ -1635,7 +1633,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 29,
               "Title": "strnlen.cpp",
               "DocumentMoniker": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\string\\strnlen.cpp",
               "ToolTip": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\string\\strnlen.cpp",
@@ -1645,7 +1643,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 28,
               "Title": "output.cpp",
               "DocumentMoniker": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\stdio\\output.cpp",
               "ToolTip": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\stdio\\output.cpp",
@@ -1655,7 +1653,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
+              "DocumentIndex": 30,
               "Title": "CSoundManagerC.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Sound\\CSoundManagerC.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Sound\\CSoundManagerC.cpp",
@@ -1667,7 +1665,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 35,
+              "DocumentIndex": 38,
               "Title": "wiAudio.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiAudio.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiAudio.cpp",
@@ -1679,7 +1677,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 28,
+              "DocumentIndex": 31,
               "Title": "CommonC.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Objects\\CommonC.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Objects\\CommonC.cpp",
@@ -1691,7 +1689,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 29,
+              "DocumentIndex": 32,
               "Title": "wiResourceManager.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiResourceManager.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiResourceManager.cpp",
@@ -1715,7 +1713,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 30,
+              "DocumentIndex": 33,
               "Title": "assert.cpp",
               "DocumentMoniker": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\startup\\assert.cpp",
               "ToolTip": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\startup\\assert.cpp",
@@ -1821,7 +1819,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 31,
+              "DocumentIndex": 34,
               "Title": "wiIntersect.cpp",
               "DocumentMoniker": "D:\\DEV\\WICKEDREPO\\WickedEngine\\wiIntersect.cpp",
               "RelativeDocumentMoniker": "..\\..\\WICKEDREPO\\WickedEngine\\wiIntersect.cpp",
@@ -1869,7 +1867,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 37,
+              "DocumentIndex": 40,
               "Title": "imgui_gg_dx11.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\GameGuru\\Imgui\\imgui_gg_dx11.h",
               "RelativeDocumentMoniker": "GameGuru\\Imgui\\imgui_gg_dx11.h",
@@ -2037,7 +2035,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 32,
+              "DocumentIndex": 35,
               "Title": "cShadowMaps.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Objects\\ShadowMapping\\cShadowMaps.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\Shared\\Objects\\ShadowMapping\\cShadowMaps.cpp",
@@ -2097,7 +2095,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 33,
+              "DocumentIndex": 36,
               "Title": "CPU3D.h",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\CPU3D\\CPU3D.h",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\CPU3D\\CPU3D.h",
@@ -2145,7 +2143,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 34,
+              "DocumentIndex": 37,
               "Title": "SimonReloaded.cpp",
               "DocumentMoniker": "D:\\DEV\\GAMEGURUMAXREPO\\GameGuru Core\\Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\SimonReloaded\\SimonReloaded.cpp",
               "RelativeDocumentMoniker": "Dark Basic Public Shared\\Dark Basic Pro SDK\\DarkSDKMore\\SimonReloaded\\SimonReloaded.cpp",
