@@ -1485,6 +1485,11 @@ GetWeaponFireRate: Value = GetWeaponFireRate ( WeaponID, FireModeIndex ) -- Get 
 SetWeaponClipCapacity: SetWeaponClipCapacity ( WeaponID, FireModeIndex, Value ) -- Set the assigned clip capacity of the weapon
 GetWeaponClipCapacity: Value = GetWeaponClipCapacity ( WeaponID, FireModeIndex ) -- Get the assigned clip capacity of the weapon
 
+SetWeaponArmsVisible: SetWeaponArmsVisible ( hideweapon, hidemuzzle, hidesmoke, tracer position) -- Sets weapon arms to hideweapon=0 or 1, hidemuzzle=0 or 1, hidesmoke=0 or 1, tracer position 1=below 2=centre 3=above
+GetWeaponArmsVisible: Value = GetWeaponArmsVisible () -- Returns 1 if the weapon arms are visible
+SetWeaponArmsFreeze: SetWeaponArmsFreeze ( freezeflag ) -- Sets weapon arms animation to freeze when freezeflag is 1 and unfreeze when freezeflag is 0
+GetWeaponArmsFreeze: Value = GetWeaponArmsFreeze () -- Returns 1 if the weapon arms animation are frozen
+
 WrapAngle : V = WrapAngle ( Angle, Dest, Smoothing ) will smoothly change Angle to Dest, returning in V. Smoothing 0 to 1.
 SetCameraOverride : SetCameraOverride ( i ) where i is 0-off, 1-position only, 2-angle only, 3-position and angle
 SetCameraPosition : SetCameraPosition ( c, x, y, z ) where c should be zero and XYZ are 3D coordinates
