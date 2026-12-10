@@ -1,11 +1,11 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- Moon v6 by Necrym59
+-- Moon v7 by Necrym59
 -- DESCRIPTION: Allows a moon object to rotate and orbit another named object
 -- DESCRIPTION: Attach this behavior to the moon object.
 -- DESCRIPTION: [#MOON_ADJUST_X=0.0(-20000.0,20000.0)]
 -- DESCRIPTION: [#MOON_ADJUST_Y=0.0(-20000.0,20000.0)]
 -- DESCRIPTION: [#MOON_ADJUST_Z=0.0(-20000.0,20000.0)]
--- DESCRIPTION: [MOON_ROTATION=1(0,100)]
+-- DESCRIPTION: [MOON_ROTATION=0(0,100)]
 -- DESCRIPTION: [ORBIT_PLANET_NAME$=""]
 -- DESCRIPTION: [ORBIT_DISTANCE=0(-1000,1000)]
 -- DESCRIPTION: [ORBIT_MULTIPLIER=1(1,1000)]
@@ -142,26 +142,29 @@ function moon_main(e)
 					end
 				end
 			end
-		end
+		end		
 		status[e] = "moon_process"
 	end
 	if status[e] == "moon_process" then
-		RotateY(e,GetAnimationSpeed(e)*moon[e].moon_rotation/5)
+		if moon[e].moon_rotation == 0 then
+			-- Calculate the angle and rotate same face toward the target
+			if g_Entity[moon[e].orbit_planet_no] ~= nil then
+				local dx = g_Entity[moon[e].orbit_planet_no]['x'] - g_Entity[e]['x']
+				local dz = g_Entity[moon[e].orbit_planet_no]['z'] - g_Entity[e]['z']				
+				local angleY = math.deg(math.atan2(dx,dz)) + moonangy[e]
+				SetRotation(e,g_Entity[e]['anglex'],angleY,g_Entity[e]['anglez'])
+			end
+		end
+		if moon[e].moon_rotation > 0 then RotateY(e,GetAnimationSpeed(e)*moon[e].moon_rotation/5) end
 		if moon[e].orbit_planet_no ~= 0 then
-			-- UPDATE PLANET POSITION
-			planetposx[e],planetposy[e],planetposz[e],planetangx[e],planetangy[e],planetangz[e] = GetEntityPosAng(moon[e].orbit_planet_no)
-			moonposx[e] = planetposx[e]
-			moonposy[e] = planetposy[e]+ moon[e].moon_adjust_y
-			moonposz[e] = planetposz[e]+(moon[e].orbit_distance*moon[e].orbit_multiplier)
 			-- ORBITAL ROTATION --
-			if orbit[e] < 100 then 				
+			if orbit[e] < 100 then
 				local new_x = moonposx[e] + math.sin(orbit[e]) * (moon[e].orbit_distance*moon[e].orbit_multiplier)
-				local new_y = moonposy[e] 
-				local new_z = planetposz[e] + math.cos(orbit[e]) * (moon[e].orbit_distance*moon[e].orbit_multiplier)
-				
+				local new_y = moonposy[e]
+				local new_z = planetposz[e] + math.cos(orbit[e]) * (moon[e].orbit_distance*moon[e].orbit_multiplier)				
 				orbit[e] = orbit[e] + moon[e].orbit_speed/10000
 				PositionObject(g_Entity[e]['obj'],new_x,new_y,new_z)
-				if orbit[e] > 100 then orbit[e] = 0 end
+				if orbit[e] > 100 then orbit[e] = 0 end				
 			end
 			----------------------
 		end			
