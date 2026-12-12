@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- DESCRIPTION: Radar v6 by Necrym59
+-- DESCRIPTION: Radar v7 by Necrym59
 -- DESCRIPTION: [RADAR_SIZE=20(5,80)]
 -- DESCRIPTION: [RADAR_RANGE=4000(1000,5000)]
 -- DESCRIPTION: [RADAR_SCREEN_X=85(0,100)]
@@ -13,7 +13,8 @@
 -- DESCRIPTION: [WHITE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-white.png"]
 -- DESCRIPTION: [PURPLE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-purple.png"]
 -- DESCRIPTION: [ORANGE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-orange.png"]
--- DESCRIPTION: [BLIP_FALLOFF=15(1,50)]
+-- DESCRIPTION: [#BLIP_SIZE=0.5(0.1,1.0)] Blip size on radar display
+-- DESCRIPTION: [BLIP_FALLOFF=15(1,50)] Blipp falloff point on radar display
 -- DESCRIPTION: [@DISPLAY_MODE=1(1=Always On, 2=Selected Weapon)]
 -- DESCRIPTION: [@SELECTED_WEAPON$=-1(0=AnyWeaponList)] Specific Weapon to use 
 
@@ -42,6 +43,7 @@ local blue_blip_image	= {}
 local white_blip_image	= {}
 local purple_blip_image	= {}
 local orange_blip_image	= {}
+local blip_size			= {}
 local blip_falloff		= {}
 local display_mode		= {}
 local selected_weapon	= {}
@@ -62,7 +64,7 @@ g_aspectXcorrect = 1
 g_aspectYcorrect = 1
 g_imageRef = 0
 
-function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_screen_Y, radar_style, radar_imagefile, red_blip_imagefile, green_blip_imagefile, yellow_blip_imagefile, blue_blip_imagefile, white_blip_imagefile, purple_blip_imagefile, orange_blip_imagefile, blip_falloff, display_mode, selected_weapon)
+function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_screen_Y, radar_style, radar_imagefile, red_blip_imagefile, green_blip_imagefile, yellow_blip_imagefile, blue_blip_imagefile, white_blip_imagefile, purple_blip_imagefile, orange_blip_imagefile, blip_size, blip_falloff, display_mode, selected_weapon)
 	radar[e].size = radar_size
 	radar[e].range = radar_range
 	radar[e].screenx = radar_screen_X
@@ -76,6 +78,7 @@ function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_scre
 	radar[e].white_blip_image = white_blip_imagefile
 	radar[e].purple_blip_image = purple_blip_imagefile
 	radar[e].orange_blip_image = orange_blip_imagefile
+	radar[e].blip_size = blip_size
 	radar[e].blip_falloff = blip_falloff
 	radar[e].display_mode = display_mode or 1
 	radar[e].selected_weapon = tostring(GetWeaponName(selected_weapon-1))
@@ -95,6 +98,7 @@ function radar_init(e)
 	radar[e].white_blip_image  = "imagebank\\misc\\testimages\\radar\\radar-white.png"
 	radar[e].purple_blip_image = "imagebank\\misc\\testimages\\radar\\radar-purple.png"
 	radar[e].orange_blip_image = "imagebank\\misc\\testimages\\radar\\radar-orange.png"	
+	radar[e].blip_size = 0.5	
 	radar[e].blip_falloff = 15
 	radar[e].display_mode = 1
 	radar[e].selected_weapon = ""
@@ -206,25 +210,25 @@ function radar_main(e)
 			local typ = isEnemy(k)
 			local EntityAL = GetEntityAllegiance(k)
 			if typ ~= nil and radSprites[k] == nil then			
-				if typ == 'red' and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image) end
+				if typ == 'red' and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image,radar[e].blip_size) end
 				-- Check for Allegiances --				
-				if typ == 'red' and EntityAL == 1 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
-				if typ == 'green' and EntityAL == 1 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
-				if typ == 'green' and EntityAL == 2 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
-				if typ == 'green' and g_LegacyNPC == 0 and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image) end
-				if typ == 'green' and g_LegacyNPC == 1 and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image) end
+				if typ == 'red' and EntityAL == 1 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image,radar[e].blip_size) end
+				if typ == 'green' and EntityAL == 1 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image,radar[e].blip_size) end
+				if typ == 'green' and EntityAL == 2 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image,radar[e].blip_size) end
+				if typ == 'green' and g_LegacyNPC == 0 and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image,radar[e].blip_size) end
+				if typ == 'green' and g_LegacyNPC == 1 and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image,radar[e].blip_size) end
 			end
 			if radSprites[k] == nil and
 				isObjective ~= nil then
 				local typ = isObjective(k)
 				if typ ~= nil then
-					if typ == 'red' then radSprites[k] = makeSprite(lower(typ),radar[e].red_blip_image) end
-					if typ == 'green' then radSprites[k] = makeSprite(lower(typ),radar[e].green_blip_image) end
-					if typ == 'blue' then radSprites[k] = makeSprite(lower(typ),radar[e].blue_blip_image) end
-					if typ == 'yellow' then radSprites[k] = makeSprite(lower(typ),radar[e].yellow_blip_image) end
-					if typ == 'white' then radSprites[k] = makeSprite(lower(typ),radar[e].white_blip_image) end
-					if typ == 'purple' then radSprites[k] = makeSprite(lower(typ),radar[e].purple_blip_image) end	
-					if typ == 'orange' then radSprites[k] = makeSprite(lower(typ),radar[e].orange_blip_image) end					
+					if typ == 'red' then radSprites[k] = makeSprite(lower(typ),radar[e].red_blip_image,radar[e].blip_size) end
+					if typ == 'green' then radSprites[k] = makeSprite(lower(typ),radar[e].green_blip_image,radar[e].blip_size) end
+					if typ == 'blue' then radSprites[k] = makeSprite(lower(typ),radar[e].blue_blip_image,radar[e].blip_size) end
+					if typ == 'yellow' then radSprites[k] = makeSprite(lower(typ),radar[e].yellow_blip_image,radar[e].blip_size) end
+					if typ == 'white' then radSprites[k] = makeSprite(lower(typ),radar[e].white_blip_image,radar[e].blip_size) end
+					if typ == 'purple' then radSprites[k] = makeSprite(lower(typ),radar[e].purple_blip_image,radar[e].blip_size) end	
+					if typ == 'orange' then radSprites[k] = makeSprite(lower(typ),radar[e].orange_blip_image,radar[e].blip_size) end					
 				end
 			end			
 		end
@@ -260,7 +264,7 @@ function SizeSpriteCentred(spr,x,y,offx,offy)
 	SetSpriteOffset(spr,offx,offy)
 end	
 
-function makeSprite(typ,imageRef)
+function makeSprite(typ,imageRef,size)
 	local sprite = nil
 	if typ == 'red' then
 		sprite = CreateSprite(LoadImage(imageRef))
@@ -284,7 +288,7 @@ function makeSprite(typ,imageRef)
 		sprite = CreateSprite(LoadImage(imageRef))
 	end	
 	if sprite ~= nil then
-		SizeSpriteCentred( sprite, 0.5, 0.5 * g_base_ratio )
+		SizeSpriteCentred( sprite, size, size * g_base_ratio )
 		return { spr = sprite, typ = typ }
 	end
 end
