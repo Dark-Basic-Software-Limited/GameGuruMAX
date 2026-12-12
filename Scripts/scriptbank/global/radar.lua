@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- DESCRIPTION: Radar v5 by Necrym59
+-- DESCRIPTION: Radar v6 by Necrym59
 -- DESCRIPTION: [RADAR_SIZE=20(5,80)]
 -- DESCRIPTION: [RADAR_RANGE=4000(1000,5000)]
 -- DESCRIPTION: [RADAR_SCREEN_X=85(0,100)]
@@ -13,6 +13,7 @@
 -- DESCRIPTION: [WHITE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-white.png"]
 -- DESCRIPTION: [PURPLE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-purple.png"]
 -- DESCRIPTION: [ORANGE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-orange.png"]
+-- DESCRIPTION: [BLIP_FALLOFF=15(1,50)]
 -- DESCRIPTION: [@DISPLAY_MODE=1(1=Always On, 2=Selected Weapon)]
 -- DESCRIPTION: [@SELECTED_WEAPON$=-1(0=AnyWeaponList)] Specific Weapon to use 
 
@@ -32,7 +33,6 @@ local screenx     		= {}
 local screeny     		= {}
 local size  			= {}
 local range 			= {}
-local blips 			= {}
 local style 			= {}
 local radar_image 		= {}
 local red_blip_image	= {}
@@ -42,6 +42,7 @@ local blue_blip_image	= {}
 local white_blip_image	= {}
 local purple_blip_image	= {}
 local orange_blip_image	= {}
+local blip_falloff		= {}
 local display_mode		= {}
 local selected_weapon	= {}
 
@@ -49,10 +50,21 @@ local status  		= {}
 local radarSprite	= {}
 local hideSprites	= {}
 local radarRngCorrect = {}
+local radarMakeInvisible = 0
+local radarShowing = false
+local radSprites = {}
+local timer = 0
+g_character_attack = g_character_attack or {}
+g_zombie_attack    = g_zombie_attack    or {}
+g_base_ratio = 16 / 9
+g_aspect_ratio = ( GetDeviceWidth() / GetDeviceHeight() )
+g_aspectXcorrect = 1
+g_aspectYcorrect = 1
+g_imageRef = 0
 
-function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_screen_Y, radar_style, radar_imagefile, red_blip_imagefile, green_blip_imagefile, yellow_blip_imagefile, blue_blip_imagefile, white_blip_imagefile, purple_blip_imagefile, orange_blip_imagefile, display_mode, selected_weapon)
-	radar[e].size  	= radar_size
-	radar[e].range 	= radar_range
+function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_screen_Y, radar_style, radar_imagefile, red_blip_imagefile, green_blip_imagefile, yellow_blip_imagefile, blue_blip_imagefile, white_blip_imagefile, purple_blip_imagefile, orange_blip_imagefile, blip_falloff, display_mode, selected_weapon)
+	radar[e].size = radar_size
+	radar[e].range = radar_range
 	radar[e].screenx = radar_screen_X
 	radar[e].screeny = radar_screen_Y
 	radar[e].style = radar_style	
@@ -64,6 +76,7 @@ function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_scre
 	radar[e].white_blip_image = white_blip_imagefile
 	radar[e].purple_blip_image = purple_blip_imagefile
 	radar[e].orange_blip_image = orange_blip_imagefile
+	radar[e].blip_falloff = blip_falloff
 	radar[e].display_mode = display_mode or 1
 	radar[e].selected_weapon = tostring(GetWeaponName(selected_weapon-1))
 end	
@@ -73,7 +86,6 @@ function radar_init(e)
 	radar[e].range = 4000
 	radar[e].screenx = 85
 	radar[e].screeny = 20
-	radar[e].blips = 1
 	radar[e].style = 1
 	radar[e].radar_image = "imagebank\\misc\\testimages\\radar\\radar1.png"
 	radar[e].red_blip_image = "imagebank\\misc\\testimages\\radar\\radar-red.png"
@@ -83,6 +95,7 @@ function radar_init(e)
 	radar[e].white_blip_image  = "imagebank\\misc\\testimages\\radar\\radar-white.png"
 	radar[e].purple_blip_image = "imagebank\\misc\\testimages\\radar\\radar-purple.png"
 	radar[e].orange_blip_image = "imagebank\\misc\\testimages\\radar\\radar-orange.png"	
+	radar[e].blip_falloff = 15
 	radar[e].display_mode = 1
 	radar[e].selected_weapon = ""
 	
@@ -92,31 +105,11 @@ function radar_init(e)
 	status[e] = "init"
 end
 
-g_character_attack = g_character_attack or {}
-g_zombie_attack    = g_zombie_attack    or {}
-g_base_ratio = 16 / 9
-g_aspect_ratio = ( GetDeviceWidth() / GetDeviceHeight() )
-g_aspectXcorrect = 1
-g_aspectYcorrect = 1
-g_imageRef = 0
-local radarMakeInvisible = 0
-local radarShowing = false
-local radSprites = {}
-local timer = 0
-
 if g_aspect_ratio < g_base_ratio then
-	g_aspectYcorrect = g_aspect_ratio / g_base_ratio
+		g_aspectYcorrect = g_aspect_ratio / g_base_ratio
 elseif
    g_aspect_ratio > g_base_ratio then
-	g_aspectXcorrect = g_base_ratio / g_aspect_ratio 
-end
-
-function SizeSpriteCentred(spr,x,y,offx,offy)
-	local xs, ys = x * g_aspectXcorrect, y * g_aspectYcorrect
-	offx = offx or xs / 2
-	offy = offy or ys / 2
-	SetSpriteSize(spr,xs,ys)
-	SetSpriteOffset(spr,offx,offy)
+		g_aspectXcorrect = g_base_ratio / g_aspect_ratio 
 end
 
 local function isEnemy(e)
@@ -163,12 +156,12 @@ function radar_main(e)
 		radarSprite[e] = CreateSprite(LoadImage(radar[e].radar_image))
 		SetSpriteDepth(radarSprite[e],100)
 		SetSpriteColor(radarSprite[e],0,0,0,0)
-		SizeSpriteCentred(radarSprite[e], radar[e].size, radar[e].size * g_base_ratio )
+		SizeSpriteCentred(radarSprite[e],radar[e].size,radar[e].size * g_base_ratio)
 		radarRngCorrect[e] = radar[e].range / 3000
 		status[e] = "endinit"
 	end
-
 	----------
+
 	CurrentlyHeldWeaponID = GetPlayerWeaponID()
 	if radar[e].display_mode == 1 then
 		radarMakeInvisible = 0
@@ -249,14 +242,22 @@ function radar_main(e)
 				dist = 2576 * radarRngCorrect[e]
 			end
 			dist = dist / 200 / radarRngCorrect[e]
-			x = radar[e].screenx + sin(angle) * (dist / g_base_ratio ) * radar[e].size / 15 * g_aspectXcorrect
-			z = radar[e].screeny + cos(angle) * (dist) * radar[e].size / 15 * g_aspectYcorrect
+			x = radar[e].screenx + sin(angle) * (dist / g_base_ratio ) * radar[e].size / radar[e].blip_falloff * g_aspectXcorrect
+			z = radar[e].screeny + cos(angle) * (dist) * radar[e].size / radar[e].blip_falloff * g_aspectYcorrect
 			if hideSprites[e] == 0 then	SetSpritePosition(v.spr,x,z) end
 			if hideSprites[e] == 1 then	SetSpritePosition(v.spr,200,200) end
 		else
 			SetSpritePosition(v.spr,200,200)
 		end
 	end	
+end
+
+function SizeSpriteCentred(spr,x,y,offx,offy)
+	local xs, ys = x * g_aspectXcorrect, y * g_aspectYcorrect
+	offx = offx or xs / 2
+	offy = offy or ys / 2
+	SetSpriteSize(spr,xs,ys)
+	SetSpriteOffset(spr,offx,offy)
 end	
 
 function makeSprite(typ,imageRef)
