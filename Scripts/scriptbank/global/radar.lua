@@ -1,5 +1,5 @@
--- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- DESCRIPTION: Radar v7 by Necrym59
+-- Radar v8 by Necrym59
+-- DESCRIPTION: A global behavior that adds a Radar to your game. Set Entity IsObjective or use the Radar Objective behavior to add other markers.
 -- DESCRIPTION: [RADAR_SIZE=20(5,80)]
 -- DESCRIPTION: [RADAR_RANGE=4000(1000,5000)]
 -- DESCRIPTION: [RADAR_SCREEN_X=85(0,100)]
@@ -14,7 +14,7 @@
 -- DESCRIPTION: [PURPLE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-purple.png"]
 -- DESCRIPTION: [ORANGE_BLIP_IMAGEFILE$="imagebank\\misc\\testimages\\radar\\radar-orange.png"]
 -- DESCRIPTION: [#BLIP_SIZE=0.5(0.1,1.0)] Blip size on radar display
--- DESCRIPTION: [BLIP_FALLOFF=15(1,50)] Blipp falloff point on radar display
+-- DESCRIPTION: [BLIP_FALLOFF=15(1,50)] Blip falloff point on radar display
 -- DESCRIPTION: [@DISPLAY_MODE=1(1=Always On, 2=Selected Weapon)]
 -- DESCRIPTION: [@SELECTED_WEAPON$=-1(0=AnyWeaponList)] Specific Weapon to use 
 
@@ -53,7 +53,7 @@ local radarSprite	= {}
 local hideSprites	= {}
 local radarRngCorrect = {}
 local radarMakeInvisible = 0
-local radarShowing = false
+local radarShowing = 0
 local radSprites = {}
 local timer = 0
 g_character_attack = g_character_attack or {}
@@ -183,10 +183,10 @@ function radar_main(e)
 	----------
 
 	if radarMakeInvisible == 0 then 
-		if radarShowing == false then
+		if radarShowing == 0 then
 			SetSpriteColor(radarSprite[e],255,255,255,255)
 			SetSpritePosition(radarSprite[e],radar[e].screenx,radar[e].screeny)
-			radarShowing = true
+			radarShowing = 1
 		end
 		if radar[e].style == 1 then
 			SetSpriteAngle(radarSprite[e],-g_PlayerAngY)
@@ -194,10 +194,10 @@ function radar_main(e)
 		hideSprites[e] = 0
 	end
 	if radarMakeInvisible == 1 then
-		if radarShowing == true then		
+		if radarShowing == 1 then		
 			SetSpritePosition(radarSprite[e],1000,1000)
 			SetSpriteColor(radarSprite[e],0,0,0,0)
-			radarShowing = false
+			radarShowing = 0
 		end
 		hideSprites[e] = 1
 	end
@@ -209,7 +209,8 @@ function radar_main(e)
 		for _, k in pairs(entlist) do	-- create sprites as needed
 			local typ = isEnemy(k)
 			local EntityAL = GetEntityAllegiance(k)
-			if typ ~= nil and radSprites[k] == nil then			
+			local EntityOB = GetEntityObjective(k)		
+			if typ ~= nil and radSprites[k] == nil then
 				if typ == 'red' and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image,radar[e].blip_size) end
 				-- Check for Allegiances --				
 				if typ == 'red' and EntityAL == 1 then radSprites[k] = makeSprite(typ,radar[e].green_blip_image,radar[e].blip_size) end
@@ -219,7 +220,7 @@ function radar_main(e)
 				if typ == 'green' and g_LegacyNPC == 1 and EntityAL == 0 then radSprites[k] = makeSprite(typ,radar[e].red_blip_image,radar[e].blip_size) end
 			end
 			if radSprites[k] == nil and
-				isObjective ~= nil then
+				isObjective ~= nil then				
 				local typ = isObjective(k)
 				if typ ~= nil then
 					if typ == 'red' then radSprites[k] = makeSprite(lower(typ),radar[e].red_blip_image,radar[e].blip_size) end
@@ -229,15 +230,19 @@ function radar_main(e)
 					if typ == 'white' then radSprites[k] = makeSprite(lower(typ),radar[e].white_blip_image,radar[e].blip_size) end
 					if typ == 'purple' then radSprites[k] = makeSprite(lower(typ),radar[e].purple_blip_image,radar[e].blip_size) end	
 					if typ == 'orange' then radSprites[k] = makeSprite(lower(typ),radar[e].orange_blip_image,radar[e].blip_size) end					
-				end
-			end			
+				end				
+			end
+			if EntityOB > 0 and radSprites[k] == nil then
+				typ = 'yellow'
+				if typ == 'yellow' then radSprites[k] = makeSprite(lower(typ),radar[e].yellow_blip_image,radar[e].blip_size) end
+			end	
 		end
 	end
 	
 	-- finally display the sprites
 	for k, v in pairs(radSprites) do
 		local Ent = gEnt[k] 
-		if Ent ~= nil then					
+		if Ent ~= nil then
 			local x = g_PlayerPosX - Ent.x
 			local z = g_PlayerPosZ - Ent.z
 			local angle = atan( z , x ) + -90 * 0.0174533 + rad( g_PlayerAngY )
@@ -288,6 +293,7 @@ function makeSprite(typ,imageRef,size)
 		sprite = CreateSprite(LoadImage(imageRef))
 	end	
 	if sprite ~= nil then
+		SetSpriteDepth(sprite,1)
 		SizeSpriteCentred( sprite, size, size * g_base_ratio )
 		return { spr = sprite, typ = typ }
 	end
