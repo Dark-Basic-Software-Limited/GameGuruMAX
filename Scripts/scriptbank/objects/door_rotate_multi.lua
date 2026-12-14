@@ -1,4 +1,4 @@
--- Door Rotate Multi - v28 Necrym59 and AmenMoses and Lee
+-- Door Rotate Multi - v29 Necrym59 and AmenMoses and Lee
 -- DESCRIPTION: Rotates a non-animating door by zone, switch or player.
 -- DESCRIPTION: [@DOOR_STYLE=1(1=Manual,2=Switch/Zone,3=Auto)]
 -- DESCRIPTION: Change the [OPEN_PROMPT$="Press E to open door"]
@@ -11,6 +11,7 @@
 -- DESCRIPTION: [@PROMPT_DISPLAY=1(1=Local,2=Screen)]
 -- DESCRIPTION: [@ITEM_HIGHLIGHT=0(0=None,1=Shape,2=Outline,3=Icon)]
 -- DESCRIPTION: [HIGHLIGHT_ICON_IMAGEFILE$="imagebank\\icons\\hand.png"]
+-- DESCRIPTION: [@TRIGGERS=1(1=None,2=On Open,3=On Close, 4=On Open+Close)]
 -- DESCRIPTION: Play <Sound0> when opening
 -- DESCRIPTION: Play <Sound1> when closing
 
@@ -36,8 +37,9 @@ local status 			= {}
 local hl_icon			= {}
 local hl_imgwidth		= {}
 local hl_imgheight		= {}
+local triggers			= {}
 
-function door_rotate_multi_properties( e, door_style, open_prompt, close_prompt, switch_prompt, rotation_style, rotation_speed, use_range, auto_close_delay, prompt_display, item_highlight, highlight_icon_imagefile)
+function door_rotate_multi_properties( e, door_style, open_prompt, close_prompt, switch_prompt, rotation_style, rotation_speed, use_range, auto_close_delay, prompt_display, item_highlight, highlight_icon_imagefile, triggers)
 	local door = doors[ e ]
 	if door == nil then return end
 	door.door_style = door_style
@@ -51,10 +53,11 @@ function door_rotate_multi_properties( e, door_style, open_prompt, close_prompt,
 	door.prompt_display = prompt_display
 	door.item_highlight = item_highlight or 0
 	door.highlight_icon = highlight_icon or highlight_icon_imagefile
+	door.triggers = triggers or 1
 end
 
 function door_rotate_multi_init( e )
-	doors[ e ] ={ state = 'init' }
+	doors[e] ={ state = 'init' }
 	keyPressed[e] = false
 	timeLastFrame[e] = nil
 	timeThisFrame[e] = nil
@@ -65,7 +68,8 @@ function door_rotate_multi_init( e )
 	status[e] = "init"
 	hl_icon[e] = 0
 	hl_imgwidth[e] = 0
-	hl_imgheight[e] = 0		
+	hl_imgheight[e] = 0
+	door.triggers = 1
 	SetEntityAlwaysActive(e,1)
 end
 
@@ -202,7 +206,11 @@ function door_rotate_multi_main( e )
 		else
 			door.state = 'open'
 			SetEntityActivated( e, 1 )
-			door.blocking = 2			
+			door.blocking = 2
+			if door.triggers == 2 or door.triggers == 4 then
+				ActivateIfUsed(e)
+				PerformLogicConnections(e)
+			end	
 		end
 	elseif
 	   door.state == 'closing' then
@@ -211,8 +219,12 @@ function door_rotate_multi_main( e )
 			RotateDoor( e, door )
 		else
 			door.state = 'closed'
-			SetEntityActivated( e, 0 )
+			SetEntityActivated(e,0)
 			door.blocking = 1
+			if door.triggers == 3 or door.triggers == 4 then
+				ActivateIfUsed(e)
+				PerformLogicConnections(e)
+			end			
 		end
 	end
 	-- navmesh blocker system
