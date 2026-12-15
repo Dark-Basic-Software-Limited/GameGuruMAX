@@ -1,4 +1,4 @@
--- Spin Multi v2 by Necrym59
+-- Spin Multi v3 by Necrym59
 -- DESCRIPTION: Applies randomized rotation to all entities matching a specific name.
 -- DESCRIPTION: [OBJECT_NAME$=""]
 -- DESCRIPTION: [MIN_SPEED=10(0,500)]
@@ -26,7 +26,7 @@ function spin_multi_properties(e, object_name, min_speed, max_speed, x_axis, y_a
 		max_speed = max_speed or 10,		
 		x_axis = x_axis or 0,
 		y_axis = y_axis or 1,
-		z_axis = x_axis or 0,
+		z_axis = z_axis or 0,
 		direction = direction or 1,
         entities = {}
     }
