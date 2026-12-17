@@ -1,4 +1,4 @@
--- Spin Multi v3 by Necrym59
+-- Spin Multi v4 by Necrym59
 -- DESCRIPTION: Applies randomized rotation to all entities matching a specific name.
 -- DESCRIPTION: [OBJECT_NAME$=""]
 -- DESCRIPTION: [MIN_SPEED=10(0,500)]
@@ -74,14 +74,13 @@ function spin_multi_main(e)
         status[e] = "endinit"
     end
 
-	local time_sec = GetTimer(e) / 10000
 	for _, obj in ipairs(data.entities) do		
 		if g_Entity[obj.id] ~= nil then
 			CollisionOff(obj.id)
 			SetPosition(obj.id, obj.base_x, obj.base_y, obj.base_z)
-			if spin_objects[e].x_axis == 1 then RotateX(obj.id,(time_sec * obj.speed)) end
-			if spin_objects[e].y_axis == 1 then RotateY(obj.id,(time_sec * obj.speed)) end
-			if spin_objects[e].z_axis == 1 then RotateZ(obj.id,(time_sec * obj.speed)) end
+			if spin_objects[e].x_axis == 1 then RotateX(obj.id,obj.speed) end
+			if spin_objects[e].y_axis == 1 then RotateY(obj.id,obj.speed) end
+			if spin_objects[e].z_axis == 1 then RotateZ(obj.id,obj.speed) end			
             if GetPlayerDistance(obj.id) < 500 then CollisionOn(obj.id) end
 		end
 	end
