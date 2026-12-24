@@ -15769,6 +15769,42 @@ void editor_previewmapormultiplayer_afterloopcode ( int iUseVRTest )
 	t.visuals.FogB_f = t.gamevisuals.FogB_f;
 	t.visuals.FogA_f = t.gamevisuals.FogA_f;
 
+	// and sun, ambience and exposure set by scripts (they write only t.visuals)
+	t.visuals.SunIntensity_f = t.gamevisuals.SunIntensity_f;
+	t.visuals.SunRed_f = t.gamevisuals.SunRed_f;
+	t.visuals.SunGreen_f = t.gamevisuals.SunGreen_f;
+	t.visuals.SunBlue_f = t.gamevisuals.SunBlue_f;
+	t.visuals.SunAngleX = t.gamevisuals.SunAngleX;
+	t.visuals.SunAngleY = t.gamevisuals.SunAngleY;
+	t.visuals.SunAngleZ = t.gamevisuals.SunAngleZ;
+	t.visuals.AmbienceIntensity_f = t.gamevisuals.AmbienceIntensity_f;
+	t.visuals.AmbienceRed_f = t.gamevisuals.AmbienceRed_f;
+	t.visuals.AmbienceGreen_f = t.gamevisuals.AmbienceGreen_f;
+	t.visuals.AmbienceBlue_f = t.gamevisuals.AmbienceBlue_f;
+	t.visuals.fExposure = t.gamevisuals.fExposure;
+
+	// and the camera's field of view: SetPlayerFOV and the zoom setting write only t.visuals, Tab Tab's slider writes both
+	t.visuals.CameraFOV_f = t.gamevisuals.CameraFOV_f;
+	t.visuals.CameraFOVZoomed_f = t.gamevisuals.CameraFOVZoomed_f;
+	extern float g_fLastKnownFOVin;
+	g_fLastKnownFOVin = -1; // or the next test game's SetPlayerFOV skips the same value
+
+	// and the sky from SetSkyTo, unless one was picked in Tab Tab since
+	extern int g_iLuaSkyEditorIndex, g_iLuaSkySetIndex;
+	extern cstr g_sLuaSkyEditorName;
+	bool bRestoredEditorSky = false;
+	if ( g_iLuaSkyEditorIndex != -1 )
+	{
+		if ( t.visuals.skyindex == g_iLuaSkySetIndex )
+		{
+			t.visuals.skyindex = g_iLuaSkyEditorIndex;
+			t.visuals.sky_s = g_sLuaSkyEditorName;
+			bRestoredEditorSky = true;
+		}
+		g_iLuaSkyEditorIndex = -1;
+		g_iLuaSkySetIndex = -1;
+	}
+
 	// remember game states for next time
 	visuals_save ( );
 
@@ -15978,6 +16014,14 @@ void editor_previewmapormultiplayer_afterloopcode ( int iUseVRTest )
 	t.visuals.fSnowSpeed = t.gamevisuals.fSnowSpeed;
 	t.visuals.fSnowOpacity = t.gamevisuals.fSnowOpacity;
 	t.visuals.fSnowOffset = t.gamevisuals.fSnowOffset;
+
+	// restore the editor's sky after a SetSkyTo
+	if ( bRestoredEditorSky )
+	{
+		g.skyindex = t.visuals.skyindex;
+		t.terrainskyspecinitmode = 0;
+		sky_skyspec_init ( false );
+	}
 
 	// and refresh assets based on restore
 	t.visuals.refreshshaders=1;
