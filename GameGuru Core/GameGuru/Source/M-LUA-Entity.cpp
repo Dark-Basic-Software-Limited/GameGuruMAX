@@ -1240,6 +1240,10 @@ void entity_lua_playsound ( void )
 			t.audioVolume.soundFloat = 1.0f;
 		}
 		playinternal3dsound(t.tsnd,t.entityelement[t.e].x,t.entityelement[t.e].y,t.entityelement[t.e].z);
+
+		// remember it, so if the entity dies right after (death sound then ragdoll) darkai_killai leaves it playing
+		t.entityelement[t.e].lastplayedsound = t.tsnd;
+		t.entityelement[t.e].lastplayedsoundtime = Timer();
 	}
 	t.luaglobal.lastsoundnumber = t.tsnd;
 	if ( t.game.runasmultiplayer == 1 && t.tLuaDontSendLua == 0 ) 
