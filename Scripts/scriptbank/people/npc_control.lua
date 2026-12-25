@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- NPC Control v97 by Necrym59 and Lee and PaulFox
+-- NPC Control v98 by Necrym59 and Lee and PaulFox
 -- DESCRIPTION: The attached NPC will be controlled by this behavior.
 -- DESCRIPTION: [SENSE_TEXT$="Who's that ..an intruder??"]
 -- DESCRIPTION: [SENSE_RANGE=500(0,2000)]
@@ -529,6 +529,8 @@ function npc_control_main(e)
 			if GetPlayerDistance(e) < npc_control[e].sense_range and allegiance[e] == 0 then
 				issensed[e] = 1
 				RotateToPlayerSlowly(e,GetEntityTurnSpeed(e)/2)
+				PlaySound(e,2)
+				svolume_last[e] = 2
 				if senseonce[e] == 0 then
 					if npc_control[e].npc_can_roam == 1 or npc_control[e].npc_can_roam == 2 then						
 						SetAnimationName(e,npc_control[e].threat_animation)
