@@ -1865,6 +1865,13 @@ void darkai_killai (void)
 	}
 	// additionally any sounds triggered by this entity
 	int e = t.charanimstates[t.tcharanimindex].e;
+	// but not one a script played in the last second, that is its death sound (Play Sound then Instant Ragdoll)
+	int iDeathSoundID = 0;
+	if (t.entityelement[e].lastplayedsound > 0 && Timer() - t.entityelement[e].lastplayedsoundtime < 1000)
+	{
+		iDeathSoundID = t.entityelement[e].lastplayedsound;
+		if (SoundExist(iDeathSoundID) == 1 && SoundLooping(iDeathSoundID) == 1) iDeathSoundID = 0;
+	}
 	for (int s = 0; s <= 6; s++)
 	{
 		int ttsnd = 0;
@@ -1874,7 +1881,7 @@ void darkai_killai (void)
 		if (s == 3) ttsnd = t.entityelement[e].soundset4;
 		if (s == 4) ttsnd = t.entityelement[e].soundset5;
 		if (s == 5) ttsnd = t.entityelement[e].soundset6;
-		if (ttsnd > 0)
+		if (ttsnd > 0 && ttsnd != iDeathSoundID)
 		{
 			if (SoundExist(ttsnd) == 1)
 			{
