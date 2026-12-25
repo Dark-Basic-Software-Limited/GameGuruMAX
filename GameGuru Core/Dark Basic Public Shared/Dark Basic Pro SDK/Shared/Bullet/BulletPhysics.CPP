@@ -135,8 +135,8 @@ btCollisionDispatcher* g_dispatcher;
 btSequentialImpulseConstraintSolver* g_solver;
 btPairCachingGhostObject* m_ghostObject = NULL;
 btKinematicCharacterController* m_character = NULL;
-btAxisSweep3* sweepBP = NULL;
-btAxisSweep3* m_overlappingPairCache = NULL;
+btBroadphaseInterface* sweepBP = NULL;
+btBroadphaseInterface* m_overlappingPairCache = NULL;
 #ifdef WICKEDENGINE
 BulletDebugDrawer g_debugDrawer;
 #endif
@@ -641,9 +641,8 @@ void ODEStart ( void )
 
 	///use the default collision dispatcher. For parallel processing you can use a diffent dispatcher (see Extras/BulletMultiThreaded)
 	g_dispatcher = new	btCollisionDispatcher(g_collisionConfiguration);
-	btVector3 worldMin(-500,-2500,-500);
-	btVector3 worldMax(1800,4000,1800);
-	sweepBP = new btAxisSweep3(worldMin,worldMax);
+	// GG: no world bounds; the old box clamped bodies outside it into one island that never slept
+	sweepBP = new btDbvtBroadphase();
 	m_overlappingPairCache = sweepBP;
 
 	///the default constraint solver. For parallel processing you can use a different solver (see Extras/BulletMultiThreaded)
@@ -2034,6 +2033,23 @@ void SetOBJLoadingFilename (LPSTR pFilename)
 	strcpy (g_ProvidedMeshFilenameForOBJLoading, pFilename);
 }
 
+// keep an OBJ collision mesh loaded while the next mesh uses the same file
+static bool g_bKeepOBJCollisionMesh = false;
+static sObject* g_pKeptOBJCollisionObject = NULL;
+static char g_pKeptOBJCollisionMesh[MAX_PATH] = "";
+static char g_pCheckedOBJCollisionFPE[MAX_PATH] = "";
+static char g_pCheckedOBJCollisionMesh[MAX_PATH] = "";
+
+void KeepOBJCollisionMesh (bool bKeep)
+{
+	if (g_pKeptOBJCollisionObject && ObjectExist(69501) == 1 && GetObjectData(69501) == g_pKeptOBJCollisionObject) DeleteObject(69501);
+	g_pKeptOBJCollisionObject = NULL;
+	g_pKeptOBJCollisionMesh[0] = 0;
+	g_pCheckedOBJCollisionFPE[0] = 0;
+	g_pCheckedOBJCollisionMesh[0] = 0;
+	g_bKeepOBJCollisionMesh = bKeep;
+}
+
 void CreateMesh ( int iObjectNumber, int isDynamic, int iLimbNumber, int iTerrainMesh, int iCollisionScaling, int iHullReduction, float fWeight, float fFriction, float fRestitution )
 {
 	// get reference object
@@ -2101,18 +2117,43 @@ void CreateMesh ( int iObjectNumber, int isDynamic, int iLimbNumber, int iTerrai
 		strcpy(pNoFPE, g_ProvidedMeshFilenameForOBJLoading);
 		pNoFPE[strlen(pNoFPE) - 4] = 0;
 		char pOBJCollisionMesh[MAX_PATH];
-		sprintf(pOBJCollisionMesh, "%s.obj", pNoFPE);
-		GG_GetRealPath(pOBJCollisionMesh, 0);
-		if (FileExist(pOBJCollisionMesh) == 0)
+		if (g_bKeepOBJCollisionMesh && stricmp(pNoFPE, g_pCheckedOBJCollisionFPE) == 0)
 		{
-			sprintf(pOBJCollisionMesh, "%s_COL.obj", pNoFPE);
-			GG_GetRealPath(pOBJCollisionMesh, 0);
+			strcpy(pOBJCollisionMesh, g_pCheckedOBJCollisionMesh);
 		}
-		if (FileExist(pOBJCollisionMesh) == 1)
+		else
+		{
+			sprintf(pOBJCollisionMesh, "%s.obj", pNoFPE);
+			GG_GetRealPath(pOBJCollisionMesh, 0);
+			if (FileExist(pOBJCollisionMesh) == 0)
+			{
+				sprintf(pOBJCollisionMesh, "%s_COL.obj", pNoFPE);
+				GG_GetRealPath(pOBJCollisionMesh, 0);
+				if (FileExist(pOBJCollisionMesh) == 0) pOBJCollisionMesh[0] = 0;
+			}
+			if (g_bKeepOBJCollisionMesh)
+			{
+				strcpy(g_pCheckedOBJCollisionFPE, pNoFPE);
+				strcpy(g_pCheckedOBJCollisionMesh, pOBJCollisionMesh);
+			}
+		}
+		if (pOBJCollisionMesh[0])
 		{
 			iObjectUsedToExtractPhysicsMesh = 69501;// g.temp2objectoffset;
-			if (ObjectExist(iObjectUsedToExtractPhysicsMesh) == 1) DeleteObject(iObjectUsedToExtractPhysicsMesh);
-			LoadObject (pOBJCollisionMesh, iObjectUsedToExtractPhysicsMesh);
+			bool bKept = g_pKeptOBJCollisionObject && stricmp(pOBJCollisionMesh, g_pKeptOBJCollisionMesh) == 0
+				&& ObjectExist(iObjectUsedToExtractPhysicsMesh) == 1 && GetObjectData(iObjectUsedToExtractPhysicsMesh) == g_pKeptOBJCollisionObject;
+			if (!bKept)
+			{
+				if (ObjectExist(iObjectUsedToExtractPhysicsMesh) == 1) DeleteObject(iObjectUsedToExtractPhysicsMesh);
+				LoadObject (pOBJCollisionMesh, iObjectUsedToExtractPhysicsMesh);
+				g_pKeptOBJCollisionObject = NULL;
+				if (g_bKeepOBJCollisionMesh && ObjectExist(iObjectUsedToExtractPhysicsMesh) == 1)
+				{
+					HideObject(iObjectUsedToExtractPhysicsMesh);
+					g_pKeptOBJCollisionObject = GetObjectData(iObjectUsedToExtractPhysicsMesh);
+					strcpy(g_pKeptOBJCollisionMesh, pOBJCollisionMesh);
+				}
+			}
 			RotateObject(iObjectUsedToExtractPhysicsMesh, ObjectAngleX(iObjectNumber), ObjectAngleY(iObjectNumber), ObjectAngleZ(iObjectNumber));
 			ScaleObject(iObjectUsedToExtractPhysicsMesh, ObjectScaleX(iObjectNumber), ObjectScaleY(iObjectNumber), ObjectScaleZ(iObjectNumber));
 			pObjectUsedToExtractPhysicsMesh = GetObjectData(iObjectUsedToExtractPhysicsMesh);
@@ -2418,10 +2459,10 @@ void CreateMesh ( int iObjectNumber, int isDynamic, int iLimbNumber, int iTerrai
 	btMesh.m_numTriangles = totalTriangles;
 	btMesh.m_triangleIndexBase = (const unsigned char*)gIndices;
 
-	// free any temp object (used to load OBJ collision data in)
+	// free any temp object (used to load OBJ collision data in), unless kept for the next mesh
 	if (bObjectUsesOBJCollisionMesh==true)
 	{
-		if (ObjectExist(iObjectUsedToExtractPhysicsMesh) == 1) DeleteObject(iObjectUsedToExtractPhysicsMesh);
+		if (g_pKeptOBJCollisionObject == NULL && ObjectExist(iObjectUsedToExtractPhysicsMesh) == 1) DeleteObject(iObjectUsedToExtractPhysicsMesh);
 		bObjectUsesOBJCollisionMesh = false;
 		iObjectUsedToExtractPhysicsMesh = 0;
 	}
@@ -3459,6 +3500,10 @@ void ODESetOBJLoadingFilename (LPSTR pName)
 {
 	SetOBJLoadingFilename (pName);
 }
+void ODEKeepOBJCollisionMesh ( int iKeep )
+{
+	KeepOBJCollisionMesh ( iKeep != 0 );
+}
 void ODECreateStaticTerrainMesh ( int iObjectNumber )
 {
 	CreateMesh ( iObjectNumber, 0, -1, 1, 100, 0, -1, -1, -1 );
@@ -3627,7 +3672,7 @@ void ODESetNoGravity( int iObjectNumber, int iGravity )
 			// zero gravity
 			btVector3 vecGravReset = btVector3(0, 0, 0);
 			pPhyObject->body->setGravity (vecGravReset);
-			pPhyObject->body->setFlags (!BT_DISABLE_WORLD_GRAVITY);
+			pPhyObject->body->setFlags (pPhyObject->body->getFlags() & ~BT_DISABLE_WORLD_GRAVITY);
 		}
 		else
 		{
@@ -4106,12 +4151,22 @@ void ODESetBodyScaling(int iObjectNumber, float fX, float fY, float fZ)
 	//g_dynamicsWorld->updateSingleAabb((btCollisionObject*)pPhyObject->body); resizing live is UNSTABLE
 }
 
+// 1 when the last ODERayTerrain hit a tree rather than the ground
+int g_iODERayTerrainHitTree = 0;
+
 int ODERayTerrain ( float fX, float fY, float fZ, float fToX, float fToY, float fToZ, bool bUpdateDebugObj)
 {
 	// inject tree detection, so can exit early if ray tried to go 'THROUGH' a tree
 	extern int physics_rayintersecttree (float fX, float fY, float fZ, float fToX, float fToY, float fToZ);
+	g_iODERayTerrainHitTree = 0;
 	if (physics_rayintersecttree (fX, fY, fZ, fToX, fToY, fToZ) == 1)
 	{
+		// report the tree hit point (not the last ray's)
+		extern float g_fTreeRayHitX, g_fTreeRayHitY, g_fTreeRayHitZ, g_fTreeRayHitNX, g_fTreeRayHitNY, g_fTreeRayHitNZ;
+		g_hitObjectNumber = 0;
+		g_hitPointWorld = btVector3(g_fTreeRayHitX, g_fTreeRayHitY, g_fTreeRayHitZ);
+		g_hitNormalWorld = btVector3(g_fTreeRayHitNX, g_fTreeRayHitNY, g_fTreeRayHitNZ);
+		g_iODERayTerrainHitTree = 1;
 		return 1;
 	}
 	return ODERayTerrainEx ( fX, fY, fZ, fToX, fToY, fToZ, COL_TERRAIN, bUpdateDebugObj);
@@ -4340,19 +4395,33 @@ void ODESetBodyAngle ( int iObjectNumber, float fXRot, float fYRot, float fZRot 
 	// change position of physics object
 	if ( pPhyObject->body )
 	{
+		btTransform oldTrans = pPhyObject->body->getWorldTransform();
 		btTransform worldTrans;
 		worldTrans.setIdentity();
-		btVector3 vecPos = pPhyObject->body->getWorldTransform().getOrigin();
-		worldTrans.setOrigin(vecPos);
 		GGQUATERNION QuatAroundX(1,0,0,fXRot);
 		GGQUATERNION QuatAroundY(0,1,0,fYRot);
 		GGQUATERNION QuatAroundZ(0,0,1,fZRot);
-		GGQuaternionRotationAxis(&QuatAroundX,&GGVECTOR3(1,0,0),fXRot);
-		GGQuaternionRotationAxis(&QuatAroundY,&GGVECTOR3(0,1,0),fYRot);
-		GGQuaternionRotationAxis(&QuatAroundZ,&GGVECTOR3(0,0,1),fZRot);
+		// angles are in degrees, the quaternion needs radians
+		GGQuaternionRotationAxis(&QuatAroundX,&GGVECTOR3(1,0,0),GGToRadian(fXRot));
+		GGQuaternionRotationAxis(&QuatAroundY,&GGVECTOR3(0,1,0),GGToRadian(fYRot));
+		GGQuaternionRotationAxis(&QuatAroundZ,&GGVECTOR3(0,0,1),GGToRadian(fZRot));
 		GGQUATERNION finalOrientation = QuatAroundX * QuatAroundY * QuatAroundZ;
 		worldTrans.setRotation(btQuaternion(finalOrientation.x,finalOrientation.y,finalOrientation.z,finalOrientation.w));
+
+		// turn about the object's pivot, keeping the body's offset from it
+		btVector3 vecPos = oldTrans.getOrigin();
+		sObject* pObject = GetObjectData(iObjectNumber);
+		if ( pObject )
+		{
+			btVector3 vecPivot(pObject->position.vecPosition.x/gSc, pObject->position.vecPosition.y/gSc, pObject->position.vecPosition.z/gSc);
+			btVector3 vecLocalOffset = oldTrans.getBasis().transpose() * (vecPos - vecPivot);
+			vecPos = vecPivot + (worldTrans.getBasis() * vecLocalOffset);
+		}
+		worldTrans.setOrigin(vecPos);
 		pPhyObject->body->setWorldTransform(worldTrans);
+
+		// static bodies need their bounds updated by hand
+		if ( pPhyObject->body->isStaticObject() && g_dynamicsWorld ) g_dynamicsWorld->updateSingleAabb(pPhyObject->body);
 	}
 	else
 	{

@@ -1,4 +1,4 @@
--- Quest Giver v15 by Necrym59 and Lee
+-- Quest Giver v16 by Necrym59 and Lee and Hailee
 -- DESCRIPTION: When player is within [RANGE=100] distance, will show [QUEST_PROMPT$="Press E to Interact"] 
 -- DESCRIPTION: When E is pressed, player will be shown [@@QUEST_SCREEN$="HUD Screen 8"(0=hudscreenlist)]
 -- DESCRIPTION: with [@@QuestChoice=1(0=QuestList)] and play [SPEECH1$=""]
@@ -84,6 +84,22 @@ function quest_giver_main(e)
 	if g_quest_giver[e]['questtitle'] == "" then
 		local totalquests = GetCollectionQuestQuantity()
 		if totalquests ~= nil then
+			-- levels saved with an older version of this behaviour hold the quest as its list position (1 = None, 2 = the first quest):
+			-- a number is always a position, a digits-only text is one only when no quest has that title
+			local choice = g_quest_giver[e]['questchoice']
+			local legacychoice = nil
+			if type(choice) == "number" then
+				legacychoice = math.floor(choice)
+				g_quest_giver[e]['questchoice'] = ""
+			elseif type(choice) == "string" and string.match(choice,"^%d+$") ~= nil then
+				legacychoice = tonumber(choice)
+				for i = 1, totalquests do
+					if GetCollectionQuestAttribute(i,"title") == choice then legacychoice = nil end
+				end
+			end
+			if legacychoice ~= nil and legacychoice >= 2 and legacychoice <= totalquests + 1 then
+				g_quest_giver[e]['questchoice'] = GetCollectionQuestAttribute(legacychoice - 1,"title")
+			end
 			for i = 1, totalquests do
 				if i > 0 and i <= totalquests then					
 					if GetCollectionQuestAttribute(i,"title") == g_quest_giver[e]['questchoice'] then

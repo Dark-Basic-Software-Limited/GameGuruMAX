@@ -146,6 +146,7 @@ bool bThreadedPhysics = false;
 bool bHideWeapons = false;
 bool bHideWeaponsMuzzle = false;
 bool bHideWeaponsSmoke = false;
+bool bWeaponArmsFreeze = false;
 bool bReflectionsLowestLOD = false;
 int iTracerPosition = 0;
 int iEnterGodMode = 0;

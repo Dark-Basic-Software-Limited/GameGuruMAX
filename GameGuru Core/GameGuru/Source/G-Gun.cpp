@@ -1287,22 +1287,28 @@ void gun_control ( void )
 	//  gun position offset and rotation
 	if (  t.plrzoomin_f != 0.0 ) 
 	{
+		// ease in the unzoomed step back as the zoom runs out, so the gun doesn't jump 5 units at the zoom's ends
+		float fZoomFraction = t.plrzoomin_f / 9.0f;
+		if ( fZoomFraction < 0.0f ) fZoomFraction = 0.0f;
+		if ( fZoomFraction > 1.0f ) fZoomFraction = 1.0f;
+		float fZoomStepBack = -5.0f * ( 1.0f - fZoomFraction );
+
 		//  place gun when in zoom mode
 		if (  g.firemodes[t.gunid][g.firemode].settings.simplezoom  !=  0 ) 
 		{
 			if (  g.firemodes[t.gunid][g.firemode].settings.simplezoommod  ==  0 ) 
 			{
-				t.tzplacement_f=g.firemodes[t.gunid][g.firemode].forward_f-(t.plrzoomin_f*5);
+				t.tzplacement_f=g.firemodes[t.gunid][g.firemode].forward_f-(t.plrzoomin_f*5)+fZoomStepBack;
 				PositionObject (  t.currentgunobj,g.firemodes[t.gunid][g.firemode].horiz_f+g.gunlagX_f+g.gunOffsetX_f,t.tadjustbasedonwobbley_f+g.firemodes[t.gunid][g.firemode].vert_f+g.gunlagY_f+g.gunOffsetY_f,t.tzplacement_f );
 			}
 			else
 			{
-				PositionObject (  t.currentgunobj,g.firemodes[t.gunid][g.firemode].horiz_f+g.gunlagX_f+g.gunOffsetX_f,t.tadjustbasedonwobbley_f+g.firemodes[t.gunid][g.firemode].vert_f+g.gunlagY_f+g.gunOffsetY_f,(g.firemodes[t.gunid][g.firemode].forward_f-(t.plrzoomin_f/g.firemodes[t.gunid][g.firemode].settings.simplezoommod)) );
+				PositionObject (  t.currentgunobj,g.firemodes[t.gunid][g.firemode].horiz_f+g.gunlagX_f+g.gunOffsetX_f,t.tadjustbasedonwobbley_f+g.firemodes[t.gunid][g.firemode].vert_f+g.gunlagY_f+g.gunOffsetY_f,(g.firemodes[t.gunid][g.firemode].forward_f-(t.plrzoomin_f/g.firemodes[t.gunid][g.firemode].settings.simplezoommod))+fZoomStepBack );
 			}
 		}
 		else
 		{
-			PositionObject (  t.currentgunobj,g.firemodes[t.gunid][g.firemode].horiz_f,t.tadjustbasedonwobbley_f+g.firemodes[t.gunid][g.firemode].vert_f,(g.firemodes[t.gunid][g.firemode].forward_f-(t.plrzoomin_f*10.0)) );
+			PositionObject (  t.currentgunobj,g.firemodes[t.gunid][g.firemode].horiz_f,t.tadjustbasedonwobbley_f+g.firemodes[t.gunid][g.firemode].vert_f,(g.firemodes[t.gunid][g.firemode].forward_f-(t.plrzoomin_f*10.0))+fZoomStepBack );
 		}
 		//  when in zoom mode, sway camera based on accuracy
 		t.plrzoomaccuracydest_f=g.firemodes[t.gunid][g.firemode].settings.zoomaccuracy/10000.0;
@@ -1458,26 +1464,37 @@ void gun_control ( void )
 	float fGunAnimSpeedFast = 130.0f * t.gun[t.gunid].keyframespeed_f;
 	float fGunAnimSpeedSlow = 5.0f * t.gun[t.gunid].keyframespeed_f;
 
-	// Jump will slow down gun animation
-	if (  t.playercontrol.jumpmode == 1 && t.tidleormoving == 1 ) 
+	// Extra control when gun has been anim-frozen
+	extern bool bWeaponArmsFreeze;
+	if (bWeaponArmsFreeze == true)
 	{
-		//  slow right down if jumping
-		if (  t.genericgunanimspeed_f == fGunAnimSpeedFast ) 
-		{
-			t.currentgunanimspeed_f = t.genericgunanimspeed_f;
-			gun_SetObjectSpeed (  t.currentgunobj,t.currentgunanimspeed_f );
-		}
-		t.genericgunanimspeed_f = fGunAnimSpeedSlow;
+		t.genericgunanimspeed_f = 0.0f;
+		t.currentgunanimspeed_f = t.genericgunanimspeed_f;
+		gun_SetObjectSpeed(t.currentgunobj, t.currentgunanimspeed_f);
 	}
 	else
 	{
-		//  regular speed for all weapon animations
-		if (  t.genericgunanimspeed_f == fGunAnimSpeedSlow ) 
+		// Jump will slow down gun animation
+		if (t.playercontrol.jumpmode == 1 && t.tidleormoving == 1)
 		{
-			t.currentgunanimspeed_f = t.genericgunanimspeed_f;
-			gun_SetObjectSpeed (  t.currentgunobj,t.currentgunanimspeed_f );
+			//  slow right down if jumping
+			if (t.genericgunanimspeed_f == fGunAnimSpeedFast)
+			{
+				t.currentgunanimspeed_f = t.genericgunanimspeed_f;
+				gun_SetObjectSpeed(t.currentgunobj, t.currentgunanimspeed_f);
+			}
+			t.genericgunanimspeed_f = fGunAnimSpeedSlow;
 		}
-		t.genericgunanimspeed_f = fGunAnimSpeedFast;
+		else
+		{
+			//  regular speed for all weapon animations
+			if (t.genericgunanimspeed_f == fGunAnimSpeedSlow)
+			{
+				t.currentgunanimspeed_f = t.genericgunanimspeed_f;
+				gun_SetObjectSpeed(t.currentgunobj, t.currentgunanimspeed_f);
+			}
+			t.genericgunanimspeed_f = fGunAnimSpeedFast;
+		}
 	}
 
 	//  Zoom To/From Animations (show/hide)
@@ -5781,7 +5798,7 @@ void gun_load ( void )
 
 		// Setup gun with smoke images
 		t.num=g.firemodes[t.gunid][t.i].settings.smoke;
-		if (t.num == 0)
+		if (t.num <= 0)
 		{
 			// when settings.smoke is zero, disable the smoke
 			g.firemodes[t.gunid][t.i].settings.smokeimg = 0;

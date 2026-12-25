@@ -1,4 +1,4 @@
--- Door v33 by Lee and Necrym59
+-- Door v34 by Lee and Necrym59 and Hailee
 -- DESCRIPTION: Open and closes an 'animating' door when the player is within [Range=70(50,500)],
 -- DESCRIPTION: and when triggered will open the door, play <Sound0> and turn collision off after a delay of [DELAY=1000].
 -- DESCRIPTION: When the door is closed, play <Sound1> is played. You can elect to keep the door [Unlocked!=1], and customize the [LockedText$="Door locked. Find key"].
@@ -47,6 +47,16 @@ local hl_imgwidth		= {}
 local hl_imgheight		= {}
 
 function door_properties(e, range, delay, unlocked, lockedtext, cannotclose, toopentext, toclosetext, autoclose, autoclosedelay, use_switch, switch_text, sound_sync, open_animation, close_animation, prompt_display, item_highlight, highlight_icon_imagefile)
+	-- A level stores these values by POSITION, and v32/v33 inserted new ones ahead of prompt_display, so a door saved
+	-- by an older door.lua arrives shifted. Its icon path gives it away - the only non-numeric string, landing where
+	-- v33 has dropdown numbers: v30/v31 (14 values) in close_animation, v32 (15 values) in prompt_display.
+	if type(close_animation) == "string" and tonumber(close_animation) == nil then
+		prompt_display, item_highlight, highlight_icon_imagefile = sound_sync, open_animation, close_animation
+		sound_sync, open_animation, close_animation = nil, nil, nil
+	elseif type(prompt_display) == "string" and tonumber(prompt_display) == nil then
+		prompt_display, item_highlight, highlight_icon_imagefile = open_animation, close_animation, prompt_display
+		open_animation, close_animation = nil, nil
+	end
 	door[e]['range'] = range
 	door[e]['delay'] = delay
 	door[e]['unlocked'] = unlocked
@@ -59,8 +69,10 @@ function door_properties(e, range, delay, unlocked, lockedtext, cannotclose, too
 	door[e]['use_switch'] = use_switch or 0
 	door[e]['switch_text'] = switch_text
 	door[e]['sound_sync'] = sound_sync or 1
-	door[e]['open_animation'] = "=" .. tostring(open_animation)
-	door[e]['close_animation'] = "=" .. tostring(close_animation)
+	-- an animation slot not chosen (left at -1, or missing from a level saved before v33) keeps the named open/close
+	-- anims: "=-1" / "=nil" resolve to the model's WHOLE animation, so the door would open and shut in one go
+	if (tonumber(open_animation) or 0) > 0 then door[e]['open_animation'] = "=" .. tostring(open_animation) else door[e]['open_animation'] = "open" end
+	if (tonumber(close_animation) or 0) > 0 then door[e]['close_animation'] = "=" .. tostring(close_animation) else door[e]['close_animation'] = "close" end
 	door[e]['prompt_display'] = prompt_display or 2	
 	door[e]['item_highlight'] = item_highlight or 0
 	door[e]['highlight_icon'] = highlight_icon_imagefile
@@ -102,7 +114,9 @@ function door_init(e)
 	tEnt[e] = 0
 	autodelay[e] = math.huge
 	selectobj[e] = 0
-	SetEntityAlwaysActive(e,1)	
+	door[e]['alwaysactive'] = GetEntityAlwaysActive(e) -- the editor's Always Active choice (see the end of door_main)
+	door[e]['awake'] = 1
+	SetEntityAlwaysActive(e,1)
 end
 
 function door_main(e)
@@ -287,5 +301,19 @@ function door_main(e)
 				door.blocking = 1
 			end
 		end
-	end	
+	end
+
+	-- logic cost: the engine pauses an object's logic while the player is over 750 units away unless it is Always Active.
+	-- A closed, idle, unlocked press-E door that has placed its navmesh blocker can be paused (it can only be used up
+	-- close), so it goes back to the editor's Always Active choice. A switch-operated or locked door (a remote unlock must
+	-- be heard), or one opening, open, closing, still animating or with an auto-close pending, keeps running.
+	local doorawake = 1
+	if door[e]['use_switch'] == 0 and door[e]['mode'] == 0 and door[e]['blocking'] == 0 and g_Entity[e]['haskey'] == 1
+	and g_Entity[e]['animating'] == 0 and (door[e]['autoclose'] ~= 1 or autodelay[e] == math.huge) then
+		doorawake = door[e]['alwaysactive'] or 0
+	end
+	if door[e]['awake'] ~= doorawake then
+		door[e]['awake'] = doorawake
+		SetEntityAlwaysActive(e,doorawake)
+	end
 end

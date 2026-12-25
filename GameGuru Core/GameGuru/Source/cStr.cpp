@@ -665,8 +665,7 @@ void SaveArray ( char* filename , std::vector<cstr> array )
 	FILE* file;
 	char t[2048];
 
-	DeleteFileA ( filename );
-
+	// no DeleteFileA first: with a relative name it deleted the install's copy, and "w" empties the file being written anyway
 	file = GG_fopen ( filename , "w" );
 
 	if ( file )
@@ -688,8 +687,7 @@ void SaveArray ( char* filename , std::vector<std::vector<cstr>> array )
 	char t[2048];
 	int size = (int) array[0].size();
 
-	DeleteFileA ( filename );
-
+	// no DeleteFileA first: with a relative name it deleted the install's copy, and "w" empties the file being written anyway
 	file = GG_fopen ( filename , "w" );
 
 	if ( file )

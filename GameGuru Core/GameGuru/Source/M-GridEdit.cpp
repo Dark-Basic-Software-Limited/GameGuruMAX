@@ -20,6 +20,7 @@
 #endif
 
 #include "..\..\GameGuru\Imgui\imnodes.h"
+#include "..\Imgui\imgui_internal.h"
 int grideleprof_uniqui_id = 35000;
 #define MAXTEXTINPUT 1024
 float g_Storyboard_header_height = 150.0f;
@@ -481,6 +482,45 @@ bool Game_Settings_Window = false;
 bool Logic_Settings_Window = false;
 int iRestoreLastWindow = 0;
 std::vector<sRubberBandType> vEntityLockedList;
+
+// lock or unlock every object in the level (Edit menu)
+void editor_lockallobjects(bool bLock)
+{
+	if (bLock)
+	{
+		for (int e = 1; e < t.entityelement.size(); e++)
+		{
+			if (t.entityelement[e].bankindex <= 0 || t.entityelement[e].editorlock || t.entityelement[e].obj <= 0) continue;
+			sObject* pObject = g_ObjectList[t.entityelement[e].obj];
+			if (!pObject) continue;
+			t.entityelement[e].editorlock = 1;
+			#ifndef ALLOWSELECTINGLOCKEDOBJECTS
+			WickedCall_SetObjectRenderLayer(pObject, GGRENDERLAYERS_CURSOROBJECT);
+			#endif
+			sRubberBandType vEntityLockedItem;
+			vEntityLockedItem.e = e;
+			vEntityLockedList.push_back(vEntityLockedItem);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < vEntityLockedList.size(); i++)
+		{
+			int e = vEntityLockedList[i].e;
+			if (e < 0 || e >= t.entityelement.size()) continue;
+			t.entityelement[e].editorlock = 0;
+			if (t.entityelement[e].obj > 0)
+			{
+				sObject* pObject = g_ObjectList[t.entityelement[e].obj];
+				if (pObject) WickedCall_SetObjectRenderLayer(pObject, GGRENDERLAYERS_NORMAL);
+			}
+		}
+		vEntityLockedList.clear();
+	}
+	// any lock/unlock operations resets, avoids issue of duplcating a static object and unable to 'move' it
+	t.widget.pickedObject = 0;
+	g.projectmodified = 1;
+}
 #define MAXGROUPSLISTS 100
 cstr sEntityGroupListName[MAXGROUPSLISTS];
 std::vector<sRubberBandType> vEntityGroupList[MAXGROUPSLISTS];
@@ -1640,6 +1680,11 @@ bool commonexecutable_loop_for_game(void)
 				wiProfiler::SetEnabled(true);
 			}
 			editor_previewmap_afterloopcode(0);
+
+			// the editor's legacy particle effects back as they were before the test game
+			extern void newparticle_testgameend ( void );
+			newparticle_testgameend ( );
+
 			mapeditorexecutable_loop_leavetestgame();
 
 			// mapeditor or standalone game
@@ -1976,6 +2021,9 @@ void launchOrShowBuildingEditor(void)
 
 void mapeditorexecutable_loop(void)
 {
+	// keep the title's modified mark in step
+	gridedit_changemodifiedflag();
+
 	// the moment storyboard is used, we can load the rest of the common assets needed for editor and game
 	if (bStoryboardWindow == true || pref.iDisplayWelcomeScreen == 0)
 	{
@@ -2422,6 +2470,11 @@ void mapeditorexecutable_loop(void)
 			bImGuiInTestGame = true;
 			RunCode(0); //switch to backbuffer
 			editor_multiplayermode();
+			{
+				// the editor's legacy particle effects back as they were before the game
+				extern void newparticle_testgameend ( void );
+				newparticle_testgameend ( );
+			}
 			bBlockImGuiUntilNewFrame = true;
 			bRenderNextFrame = false;
 			SetCameraToImage(0, g.postprocessimageoffset, GetDisplayWidth(), GetDisplayHeight(), 2); //switch back to render target.
@@ -2711,6 +2764,9 @@ void mapeditorexecutable_loop(void)
 
 		bool bOldWelcomeScreen_Window = bWelcomeScreen_Window;
 
+		// disable toolbar, menu and shortcuts while importing
+		bool bImporterActive = (bImporter_Window && t.importer.importerActive == 1);
+
 		//PE: Make sure we dont place the toolbar in its own viewport.
 		ImGui::SetNextWindowPos(ImVec2(0, 0) + viewPortPos, ImGuiCond_Always);
 		ImGui::SetNextWindowSize(ImVec2(ImGui::GetMainViewport()->Size.x, toolbar_size));
@@ -2733,6 +2789,11 @@ void mapeditorexecutable_loop(void)
 		{
 			//Disable
 			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+		}
+		if (bImporterActive)
+		{
+			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+			ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
 		}
 
 		ImVec4 drawCol_Selection = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
@@ -3172,6 +3233,11 @@ void mapeditorexecutable_loop(void)
 		ImGui::PopStyleVar();
 		ImGui::PopStyleVar();
 
+		if (bImporterActive)
+		{
+			ImGui::PopStyleVar();
+			ImGui::PopItemFlag();
+		}
 
 		if (bOldWelcomeScreen_Window)
 		{
@@ -3189,6 +3255,11 @@ void mapeditorexecutable_loop(void)
 		{
 			//Disable
 			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+		}
+		if (bImporterActive)
+		{
+			ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+			ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
 		}
 
 		if (ImGui::BeginMenuBar() && bExternal_Entities_Window==false && bPreferences_Window==false) // cannot have MENU when viewing XX Library
@@ -3349,6 +3420,9 @@ void mapeditorexecutable_loop(void)
 				if (ImGui::MenuItem("Delete", "DEL")) {
 					iExecuteCTRLkey = ImGuiKey_Delete;
 				}
+				ImGui::Separator();
+				if (ImGui::MenuItem("Lock All Objects", "")) editor_lockallobjects(true);
+				if (ImGui::MenuItem("Unlock All Objects", "", false, vEntityLockedList.size() > 0)) editor_lockallobjects(false);
 
 
 
@@ -3543,6 +3617,12 @@ void mapeditorexecutable_loop(void)
 			ImGui::EndMenuBar();
 		}
 
+		if (bImporterActive)
+		{
+			ImGui::PopStyleVar();
+			ImGui::PopItemFlag();
+		}
+
 		if (bOldWelcomeScreen_Window)
 		{
 			ImGui::PopItemFlag(); //PE: Enable this tab.
@@ -3554,7 +3634,7 @@ void mapeditorexecutable_loop(void)
 		//Process systemwide shortcut keys.
 
 		ImGuiIO& io = ImGui::GetIO();
-		if (ImGui::GetTime() - lastKeyTime >= 0.125) 
+		if (ImGui::GetTime() - lastKeyTime >= 0.125 && !bImporterActive) 
 		{ 
 			//small delay between key input.
 			auto ctrl = io.KeyCtrl;
@@ -5969,6 +6049,7 @@ void mapeditorexecutable_loop(void)
 		}
 		else 
 		{
+			gridedit_levelpanel_begin();
 			int iEntityIndex = t.widget.pickedEntityIndex;
 			int iActiveObj = t.widget.activeObject;
 			bool bUpdateGrideleprof = false;
@@ -8799,6 +8880,7 @@ void mapeditorexecutable_loop(void)
 
 				ImGui::End();
 			}
+			gridedit_levelpanel_end();
 		}
 
 		//############################
@@ -8867,7 +8949,9 @@ void mapeditorexecutable_loop(void)
 			if (Game_Settings_Window)
 			{
 				ImGui::Begin("Game Settings##GameSettings", &Game_Settings_Window, 0);
+				gridedit_levelpanel_begin();
 				imgui_Customize_Game_Settings(3);
+				gridedit_levelpanel_end();
 				ImGui::End();
 
 			}
@@ -8886,6 +8970,7 @@ void mapeditorexecutable_loop(void)
 			{
 				ImGui::Begin("Logic Settings##LogicSettings", &Logic_Settings_Window, 0);
 
+				gridedit_levelpanel_begin();
 				// LB: inserted shooter properties at top of Object Tools if filter mode active
 				if (Shooter_Tools_Window)
 				{
@@ -8894,6 +8979,7 @@ void mapeditorexecutable_loop(void)
 				}
 
 				imgui_Customize_Logic_Settings(3);
+				gridedit_levelpanel_end();
 				ImGui::End();
 
 			}
@@ -8920,7 +9006,9 @@ void mapeditorexecutable_loop(void)
 			ImGui::Begin("Waypoints##WaypointsToolsWindow", &bWaypoint_Window, iGenralWindowsFlags);
 			ImGui::End();
 		}
+		gridedit_levelpanel_begin();
 		waypoint_imgui_loop();
+		gridedit_levelpanel_end();
 
 		//#######################
 		//#### Terrain Tools ####
@@ -8954,7 +9042,9 @@ void mapeditorexecutable_loop(void)
 		}
 		else
 		{
+			gridedit_levelpanel_begin();
 			imgui_terrain_loop_v3(); //PE: New design for Paul's new terrain system :)
+			gridedit_levelpanel_end();
 		}
 
 		//############################
@@ -10604,7 +10694,16 @@ void mapeditorexecutable_loop(void)
 
 			int iWinFlags = 0;
 			bool bAlwaysOpen = true;
+
+			// disable left panel while importing
+			bool bLeftPanelImporterActive = (bImporter_Window && t.importer.importerActive == 1);
+
 			ImGui::Begin(TABENTITYNAME, &bAlwaysOpen, iGenralWindowsFlags | ImGuiWindowFlags_NoScrollbar); //, &bAlwaysOpen, iWinFlags);
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+				ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
+			}
 			static char cSearchEntities[1024] = "\0";
 
 			ImGui::BeginChild("##ChirlEntitiesLeftPanel", ImVec2(ImGui::GetWindowSize().x - 2.0f, fsy*2.0), false, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoNavInputs); //ImGuiWindowFlags_HorizontalScrollbar | ImGuiWindowFlags_AlwaysHorizontalScrollbar
@@ -12184,6 +12283,11 @@ void mapeditorexecutable_loop(void)
 				ImGui::TextCenter("elements removed from this level");
 			}
 
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PopStyleVar();
+				ImGui::PopItemFlag();
+			}
 			ImGui::End();
 
 			//#########################
@@ -12191,6 +12295,11 @@ void mapeditorexecutable_loop(void)
 			//#########################
 			
 			ImGui::Begin("Current Objects##AdditionalIconsWindow", &bAlwaysOpen, iGenralWindowsFlags | ImGuiWindowFlags_NoTitleBar);
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
+				ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
+			}
 
 			static ImVec2 vBelowContentSize = { 0.0,40.0 };
 			bool bSelectionAvail = false;
@@ -13168,6 +13277,11 @@ void mapeditorexecutable_loop(void)
 			bTrashcanIconActive2 = bTrashcanIconActive;
 			bTrashcanIconActive = bTmp;
 
+			if (bLeftPanelImporterActive)
+			{
+				ImGui::PopStyleVar();
+				ImGui::PopItemFlag();
+			}
 			ImGui::End();
 
 		}
@@ -13240,7 +13354,9 @@ void mapeditorexecutable_loop(void)
 			//PE: Make sure we switch to the correct name , this can change in test game.
 			extern cStr sWindowName;
 			sWindowName = "Environment Effects##VisualsToolsWindow";
+			gridedit_levelpanel_begin();
 			tab_tab_visuals(1, 0);
+			gridedit_levelpanel_end();
 		}
 
 		bImGuiReadyToRender = true;
@@ -14169,8 +14285,8 @@ void mapeditorexecutable_loop(void)
 				//PE: Make sure clicks inside terrain tools also record a change, so level is saved.
 				if (bImGuiRenderTargetFocus)
 				{
-					//  Any click inside 3D area constitues some sort of edit
-					if (t.inputsys.mclick != 0)
+					//  Any left click inside 3D area constitues some sort of edit
+					if ((t.inputsys.mclick & 1) != 0)
 					{
 						g.projectmodified = 1;
 						gridedit_changemodifiedflag();
@@ -15653,6 +15769,42 @@ void editor_previewmapormultiplayer_afterloopcode ( int iUseVRTest )
 	t.visuals.FogB_f = t.gamevisuals.FogB_f;
 	t.visuals.FogA_f = t.gamevisuals.FogA_f;
 
+	// and sun, ambience and exposure set by scripts (they write only t.visuals)
+	t.visuals.SunIntensity_f = t.gamevisuals.SunIntensity_f;
+	t.visuals.SunRed_f = t.gamevisuals.SunRed_f;
+	t.visuals.SunGreen_f = t.gamevisuals.SunGreen_f;
+	t.visuals.SunBlue_f = t.gamevisuals.SunBlue_f;
+	t.visuals.SunAngleX = t.gamevisuals.SunAngleX;
+	t.visuals.SunAngleY = t.gamevisuals.SunAngleY;
+	t.visuals.SunAngleZ = t.gamevisuals.SunAngleZ;
+	t.visuals.AmbienceIntensity_f = t.gamevisuals.AmbienceIntensity_f;
+	t.visuals.AmbienceRed_f = t.gamevisuals.AmbienceRed_f;
+	t.visuals.AmbienceGreen_f = t.gamevisuals.AmbienceGreen_f;
+	t.visuals.AmbienceBlue_f = t.gamevisuals.AmbienceBlue_f;
+	t.visuals.fExposure = t.gamevisuals.fExposure;
+
+	// and the camera's field of view: SetPlayerFOV and the zoom setting write only t.visuals, Tab Tab's slider writes both
+	t.visuals.CameraFOV_f = t.gamevisuals.CameraFOV_f;
+	t.visuals.CameraFOVZoomed_f = t.gamevisuals.CameraFOVZoomed_f;
+	extern float g_fLastKnownFOVin;
+	g_fLastKnownFOVin = -1; // or the next test game's SetPlayerFOV skips the same value
+
+	// and the sky from SetSkyTo, unless one was picked in Tab Tab since
+	extern int g_iLuaSkyEditorIndex, g_iLuaSkySetIndex;
+	extern cstr g_sLuaSkyEditorName;
+	bool bRestoredEditorSky = false;
+	if ( g_iLuaSkyEditorIndex != -1 )
+	{
+		if ( t.visuals.skyindex == g_iLuaSkySetIndex )
+		{
+			t.visuals.skyindex = g_iLuaSkyEditorIndex;
+			t.visuals.sky_s = g_sLuaSkyEditorName;
+			bRestoredEditorSky = true;
+		}
+		g_iLuaSkyEditorIndex = -1;
+		g_iLuaSkySetIndex = -1;
+	}
+
 	// remember game states for next time
 	visuals_save ( );
 
@@ -15862,6 +16014,14 @@ void editor_previewmapormultiplayer_afterloopcode ( int iUseVRTest )
 	t.visuals.fSnowSpeed = t.gamevisuals.fSnowSpeed;
 	t.visuals.fSnowOpacity = t.gamevisuals.fSnowOpacity;
 	t.visuals.fSnowOffset = t.gamevisuals.fSnowOffset;
+
+	// restore the editor's sky after a SetSkyTo
+	if ( bRestoredEditorSky )
+	{
+		g.skyindex = t.visuals.skyindex;
+		t.terrainskyspecinitmode = 0;
+		sky_skyspec_init ( false );
+	}
 
 	// and refresh assets based on restore
 	t.visuals.refreshshaders=1;
@@ -21249,8 +21409,8 @@ void gridedit_mapediting ( void )
 	//  Only if within map
 	if (  t.inputsys.mmx >= 0 && t.inputsys.mmy >= 0 && t.inputsys.mmx<t.maxx && t.inputsys.mmy<t.maxy ) 
 	{
-		//  Any click inside 3D area constitues some sort of edit
-		if ( t.inputsys.mclick != 0 ) 
+		//  Any left click inside 3D area constitues some sort of edit
+		if ( (t.inputsys.mclick & 1) != 0 ) 
 		{ 
 			g.projectmodified = 1; 
 			gridedit_changemodifiedflag ( ); 
@@ -25044,6 +25204,26 @@ void gridedit_load_map ( void )
 	// call files modify check function and reset file timestamp map
 	extern void CheckExistingFilesModified(bool);
 	CheckExistingFilesModified(true);
+}
+
+// any widget edit in the level panels marks the level changed (buttons flag their own)
+static bool g_bEditedBeforeLevelPanel = false;
+void gridedit_levelpanel_begin ( void )
+{
+	ImGuiContext& imgui = *GImGui;
+	g_bEditedBeforeLevelPanel = imgui.ActiveIdHasBeenEditedThisFrame;
+	imgui.ActiveIdHasBeenEditedThisFrame = false;
+}
+
+void gridedit_levelpanel_end ( void )
+{
+	ImGuiContext& imgui = *GImGui;
+	if ( imgui.ActiveIdHasBeenEditedThisFrame && t.game.gameisexe == 0 )
+	{
+		g.projectmodified = 1;
+		gridedit_changemodifiedflag ( );
+	}
+	imgui.ActiveIdHasBeenEditedThisFrame |= g_bEditedBeforeLevelPanel;
 }
 
 void gridedit_changemodifiedflag ( void )

@@ -2038,9 +2038,9 @@ public:
 		if ( x0 >= numSegments || z0 >= numSegments ) return 0;
 
 		int index00 = (numSegments - z0) * numVerts + x0;
-		int index01 = index00 + 1;
-		int index10 = index00 - numVerts;
-		int index11 = index10 + 1;
+		int index01 = index00 - numVerts; // (x0,z1) and (x1,z0) as the triangles below use them
+		int index10 = index00 + 1;
+		int index11 = index01 + 1;
 
 		float height00 = pHeightMap[ index00 ];
 		float height01 = pHeightMap[ index01 ];
@@ -11511,9 +11511,9 @@ void GGTerrain_CheckMaterialUsed(wiGraphics::CommandList cmd)
 				bMaterialUsed[mat-1] = true;
 		}
 
-		for (int x = 0; x < GGTERRAIN_MATERIALMAP_SIZE; x++)
+		for (int y = 0; y < GGTERRAIN_MATERIALMAP_SIZE; y++)
 		{
-			for (int y = 0; y < GGTERRAIN_MATERIALMAP_SIZE; y++)
+			for (int x = 0; x < GGTERRAIN_MATERIALMAP_SIZE; x++)
 			{
 				//uint8_t mat = GGTerrain_GetMaterialIndex(x, y);
 				uint32_t index = y * GGTERRAIN_MATERIALMAP_SIZE + x;

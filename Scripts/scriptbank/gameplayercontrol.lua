@@ -1,3 +1,4 @@
+-- Gameplayercontrol v2 (fix by Hailee)
 -- DESCRIPTION: A global script that controls game & player logic. Do not assign to an object.
 local N = require "scriptbank\\perlin_noise"
 
@@ -60,8 +61,13 @@ function gameplayercontrol.main()
  gameplayercontrol.lookmove()
  gameplayercontrol.control()
  gameplayercontrol.combatmusic()							
- if ( g_Scancode == 87 and IsTestGame()) then g_specialPBRDebugView = 1 end
- if ( g_specialPBRDebugView == 1 ) then gameplayercontrol.debug() end
+ -- F11 used to latch the PBR texture-layer DEBUG view here (then 1-9 = Albedo/Normal/... prompts on
+ -- every weapon switch). Disabled: an accidental F11 must not change a player's view. Its IsTestGame() guard
+ -- never worked - IsTestGame() returns 0 or 1 and Lua treats 0 as true - so it also fired in standalone games.
+ -- To use it while developing, put this line back: if ( g_Scancode == 87 and IsTestGame() == 1 ) then g_specialPBRDebugView = 1 end
+ -- and the one below. It is off too because g_ globals are SAVED with a game (titlesbank/gamedata.lua saves every
+ -- g_ name), so a save made by an older script while the view was latched would switch it back on at load.
+ -- if ( g_specialPBRDebugView == 1 ) then gameplayercontrol.debug() end
  -- General VR thumb interaction delay so not too quick
  if GetHeadTracker() == 1 and g_VRswitchweapondelay == 1 then
   if math.abs(g_vrthumbx) < 0.5 and math.abs(g_vrthumby) < 0.5 then
@@ -620,28 +626,31 @@ function gameplayercontrol.weaponselectzoom()
    end
 
    -- Handle optical effect of zoom
+   -- ease the view evenly from the resting fov to full zoom at step 9, so neither end of the zoom jumps
    if ( GetGamePlayerStatePlrZoomInChange() == 1 ) then 
-      if ( GetGamePlayerStatePlrZoomIn()>1.0 ) then 
-         if ( GetFireModeSettingsSimpleZoom() ~= 0 ) then 
-            trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((GetGamePlayerStatePlrZoomIn()*GetFireModeSettingsSimpleZoom()))
-            SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()-trealfovdegree)
-            if ( GetGamePlayerStateRealFov()<7 ) then SetGamePlayerStateRealFov(7) end
-            SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
-            SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
-         else
-            trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((GetGamePlayerStatePlrZoomIn()*7)-GetGamePlayerStateGunZoomMag())
-            SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()-trealfovdegree)
-            if ( GetGamePlayerStateRealFov()<15 ) then SetGamePlayerStateRealFov(15) end
-            SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
-            SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
-         end
+      local tzoomin = GetGamePlayerStatePlrZoomIn()
+      local tzoomstep = tzoomin
+      if ( tzoomstep < 9 ) then tzoomstep = 9 end
+      if ( GetFireModeSettingsSimpleZoom() ~= 0 ) then 
+         trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((tzoomstep*GetFireModeSettingsSimpleZoom()))
       else
-         trealfovdegree=GetGamePlayerStateCameraFovZoomed()
-         SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()+trealfovdegree)
-         if ( GetGamePlayerStateRealFov()<15 ) then SetGamePlayerStateRealFov(15) end
-         SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
-         SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
+         trealfovdegree=GetGamePlayerStateCameraFovZoomed()*((tzoomstep*7)-GetGamePlayerStateGunZoomMag())
       end
+      if ( tzoomin < 9 ) then 
+         if ( tzoomin > 1.0 ) then 
+            trealfovdegree=trealfovdegree*((tzoomin-1)/8)
+         else
+            trealfovdegree=0
+         end
+      end
+      SetGamePlayerStateRealFov(GetGamePlayerStateCameraFov()-trealfovdegree)
+      if ( tzoomin > 1.0 and GetFireModeSettingsSimpleZoom() ~= 0 ) then 
+         if ( GetGamePlayerStateRealFov()<7 ) then SetGamePlayerStateRealFov(7) end
+      else
+         if ( GetGamePlayerStateRealFov()<15 ) then SetGamePlayerStateRealFov(15) end
+      end
+      SetCameraFOV ( 0, GetGamePlayerStateRealFov() )
+      SetCameraFOV ( 2, GetGamePlayerStateRealFov() )
    end
    SetGamePlayerStatePlrZoomInChange(0)
 
@@ -972,7 +981,8 @@ function gameplayercontrol.footfall()
             -- And also trigger ripples in water
             SetGamePlayerControlRippleCount(GetGamePlayerControlRippleCount()+GetTimeElapsed())
             if ( GetGamePlayerControlMovement() ~= 0  ) then SetGamePlayerControlRippleCount(GetGamePlayerControlRippleCount()+(GetTimeElapsed()*4)) end
-            if ( GetGamePlayerControlRippleCount()>20.0 ) then 
+            -- DX12 MAX (Lua 5.4) draws ripples half size, so twice as often; DX11 (Lua 5.2) keeps 20.0
+            if ( GetGamePlayerControlRippleCount()>((_VERSION ~= "Lua 5.2") and 10.0 or 20.0) ) then
                SetGamePlayerControlRippleCount(0.0)
                TriggerWaterRipple(GetPlrObjectPositionX(),GetGamePlayerStateWaterlineY()+0.5,GetPlrObjectPositionZ())
             end
@@ -2150,7 +2160,8 @@ function gameplayercontrol.control()
 				if(camY > GetGamePlayerStateWaterlineY() and swimForce > 0) then
 					
 				g_swimeffects = g_swimeffects + 1
-				if(g_swimeffects == 3) then
+				-- DX12 MAX (Lua 5.4) draws ripples half size, so twice as often; DX11 (Lua 5.2) keeps 3
+				if(g_swimeffects == ((_VERSION ~= "Lua 5.2") and 2 or 3)) then
 					TriggerWaterRippleSize(GetPlrObjectPositionX(),GetGamePlayerStateWaterlineY()+1,GetPlrObjectPositionZ(), 40, 40)
 					g_swimeffects = 0
 				end

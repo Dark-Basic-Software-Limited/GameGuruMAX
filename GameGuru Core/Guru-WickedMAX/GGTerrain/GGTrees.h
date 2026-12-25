@@ -78,6 +78,7 @@ namespace GGTrees
 	void GGTrees_Delete_Trees(float pickX, float pickZ, float radius);
 
 	void GGTrees_Init();
+	void GGTrees_ReloadTextures();
 	void GGTrees_UpdateFrustumCulling( wiScene::CameraComponent* camera );
 	void GGTrees_Update( float camX, float camY, float camZ, wiGraphics::CommandList cmd, bool bRenderTargetFocus);
 	void GGTrees_Update_Painting( RAY ray );

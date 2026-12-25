@@ -1651,8 +1651,18 @@ void lua_setgamemusicvolume ( void )
 }
 void lua_setloadingresource ( void )
 {
-	t.loadingresource[t.e] = t.v;
+	// slot 0 holds the count
+	int iSlots = sizeof(t.loadingresource) / sizeof(t.loadingresource[0]);
+	if ( t.e < 0 || t.e >= iSlots ) return;
+	int iValue = t.v;
+	if ( t.e == 0 && iValue > iSlots - 1 ) iValue = iSlots - 1;
+	t.loadingresource[t.e] = iValue;
 }
+
+// test game sky before the first SetSkyTo, and the last one it set
+int g_iLuaSkyEditorIndex = -1;
+cstr g_sLuaSkyEditorName = "";
+int g_iLuaSkySetIndex = -1;
 
 void lua_set_sky(void)
 {
@@ -1668,8 +1678,14 @@ void lua_set_sky(void)
 	if (index != -1) 
 	{
 		//Only if not the same sky.
-		if ( t.visuals.skyindex != index ) 
-		{ 
+		if ( t.visuals.skyindex != index )
+		{
+			if ( g_iLuaSkyEditorIndex == -1 )
+			{
+				g_iLuaSkyEditorIndex = t.visuals.skyindex;
+				g_sLuaSkyEditorName = t.visuals.sky_s;
+			}
+			g_iLuaSkySetIndex = index;
 			t.visuals.skyindex = index;
 			t.visuals.refreshskysettingsfromlua = true;
 			t.visuals.refreshskysettings = 1;
