@@ -133,6 +133,7 @@ void bulletholes_add (int iMaterialIndex, float fX, float fY, float fZ, float fN
 		case 2: iAtlasIndex = 3; fBulletHoleRadius = 0.35f; break; // metal
 		case 3: iAtlasIndex = 4; fBulletHoleRadius = 0.75f; break; // wood
 		case 4: iAtlasIndex = 2; fBulletHoleRadius = 0.75f; break; // glass
+		default: iAtlasIndex = 0; fBulletHoleRadius = 1.00f; break; // atlas has no more pictures, the rest is solid grey
 	}
 
 	// instant reject if near an existing bullethole (avoid zclash)
