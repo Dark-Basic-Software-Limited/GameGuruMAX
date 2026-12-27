@@ -5351,10 +5351,10 @@ void c_entity_loadelementsdata ( void )
 					}
 					if (t.versionnumberload >= 318)
 					{
-						t.a = c_ReadFloat(1); t.entityelement[t.e].eleprof.WEMaterial.fRenderOrderBias[0] = t.a;
+						t.a_f = c_ReadFloat(1); t.entityelement[t.e].eleprof.WEMaterial.fRenderOrderBias[0] = t.a_f;
 						for (int i = 1; i < MAXMESHMATERIALS; i++)
 						{
-							t.a = c_ReadFloat(1); t.entityelement[t.e].eleprof.WEMaterial.fRenderOrderBias[i] = t.a;
+							t.a_f = c_ReadFloat(1); t.entityelement[t.e].eleprof.WEMaterial.fRenderOrderBias[i] = t.a_f;
 						}
 					}
 					if (t.versionnumberload >= 319)
