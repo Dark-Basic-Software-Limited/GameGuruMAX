@@ -44146,7 +44146,8 @@ void FindLoadingScreen( void )
 			{
 				for (int l = 0; l < STORYBOARD_MAXOUTPUTS; l++)
 				{
-					if (iLinkTo == Storyboard.Nodes[i].output_linkto[l])
+					//only a screen has a loading page, a level linked to the next level has no lua name
+					if (iLinkTo == Storyboard.Nodes[i].output_linkto[l] && strlen(Storyboard.Nodes[i].lua_name) > 0)
 					{
 						strcpy(g_Storyboard_Current_Loading_Page, Storyboard.Nodes[i].lua_name);
 						return;
