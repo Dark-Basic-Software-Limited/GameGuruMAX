@@ -1,4 +1,4 @@
--- Door Rotate Multi - v29 Necrym59 and AmenMoses and Lee
+-- Door Rotate Multi - v30 Necrym59 and AmenMoses and Lee and Hailee
 -- DESCRIPTION: Rotates a non-animating door by zone, switch or player.
 -- DESCRIPTION: [@DOOR_STYLE=1(1=Manual,2=Switch/Zone,3=Auto)]
 -- DESCRIPTION: Change the [OPEN_PROMPT$="Press E to open door"]
@@ -69,7 +69,7 @@ function door_rotate_multi_init( e )
 	hl_icon[e] = 0
 	hl_imgwidth[e] = 0
 	hl_imgheight[e] = 0
-	door.triggers = 1
+	doors[e].triggers = 1
 	SetEntityAlwaysActive(e,1)
 end
 
