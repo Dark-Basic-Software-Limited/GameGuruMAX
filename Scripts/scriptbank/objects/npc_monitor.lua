@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- NPC Monitor v22 by Necrym59
+-- NPC Monitor v23 by Necrym59 and Hailee
 -- DESCRIPTION: A global behavior that allows a named npc to be health monitored and trigger event(s) or Lose/Win game or go to a specified level upon its death.
 -- DESCRIPTION: Attach to an object set AlwaysActive=ON, and attach any logic links to this object and/or use ActivateIfUsed field.
 -- DESCRIPTION: [NPC_NAME$=""] to monitor.
@@ -45,7 +45,11 @@ local actiondelay		= {}
 local checktime			= {}
 local currentvalue		= {}
 
-function npc_monitor_properties(e, npc_name, death_action, health_display, monitor_active, action_delay, user_global, user_global_value, health_bar_imagefile, y_adjustment, legacy_npc, resetstates)
+function npc_monitor_properties(e, npc_name, death_action, health_display, monitor_active, action_delay, user_global, user_global_value, health_bar_imagefile, y_adjustment, legacy_npc, gotolevelmode, resetstates)
+	if resetstates == nil then
+		-- settings saved by an NPC Monitor before v22 have no legacy_npc in the middle
+		legacy_npc, gotolevelmode, resetstates = 0, legacy_npc, gotolevelmode or 0
+	end
 	npc_monitor[e].npc_name = lower(npc_name) or ""
 	npc_monitor[e].death_action = death_action
 	npc_monitor[e].health_display = health_display
