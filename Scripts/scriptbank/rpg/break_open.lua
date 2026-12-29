@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- Break Open v17 by Necrym59 and oosayeroo
+-- Break Open v18 by Necrym59 and oosayeroo and Hailee
 -- DESCRIPTION: Breaking open this animated object will give the player the selected item or items.
 -- DESCRIPTION: [PROMPT_TEXT$="Break open"]
 -- DESCRIPTION: [PROMPT_RANGE=80(0,100)]
@@ -47,6 +47,7 @@ local newposy		= {}
 local newposz		= {}
 local itemtoclone 	= {}
 local clonedqty		= {}
+local fadestart		= {}
 local item_entity   = {}
 
 function break_open_properties(e, prompt_text, prompt_range, content, named_item, quantity, noise_range, break_animation, open_trigger, collect_text, fading_time, random_items, random_min, random_max, prompt_display)
@@ -60,6 +61,7 @@ function break_open_properties(e, prompt_text, prompt_range, content, named_item
 	break_open[e].open_trigger = open_trigger
 	break_open[e].collect_text = collect_text
 	break_open[e].fading_time = fading_time
+	fadetime[e] = (fading_time or 10) * 1000
 	break_open[e].random_items = {}  -- Initialize random_items as a table
     local items = string.gmatch(random_items, "[^,]+")
     for item in items do
@@ -93,6 +95,7 @@ function break_open_init(e)
 	newposz[e] = 0
 	itemtoclone[e] = nil
 	fadetime[e] = break_open[e].fading_time * 1000
+	fadestart[e] = nil
 	StartTimer(e)
 	fade_level[e] = GetEntityBaseAlpha(e)
 	SetEntityBaseAlpha(e,100)
@@ -272,12 +275,11 @@ function break_open_main(e)
 	end
 
 	if status[e] == "cleanup" then --Cleanup			
-		if fade_level[e] > 0 then
-			SetEntityBaseAlpha(e,fade_level[e])
-			fade_level[e] = fade_level[e]-1
-		end
-		if fade_level[e] <= 0 then
-			fade_level[e] = 0
+		if fadestart[e] == nil then fadestart[e] = g_Time end
+		local faded = g_Time - fadestart[e]
+		if faded < fadetime[e] then
+			SetEntityBaseAlpha(e,fade_level[e] * (1 - faded / fadetime[e]))
+		else
 			CollisionOff(e)
 			Destroy(e)
 			status[e] = "end"
