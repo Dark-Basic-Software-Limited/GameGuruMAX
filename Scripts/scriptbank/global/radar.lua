@@ -1,4 +1,4 @@
--- Radar v8 by Necrym59
+-- Radar v9 by Necrym59 and Hailee
 -- DESCRIPTION: A global behavior that adds a Radar to your game. Set Entity IsObjective or use the Radar Objective behavior to add other markers.
 -- DESCRIPTION: [RADAR_SIZE=20(5,80)]
 -- DESCRIPTION: [RADAR_RANGE=4000(1000,5000)]
@@ -69,6 +69,12 @@ function radar_properties(e, radar_size, radar_range, radar_screen_X, radar_scre
 	radar[e].range = radar_range
 	radar[e].screenx = radar_screen_X
 	radar[e].screeny = radar_screen_Y
+	if tonumber(radar_imagefile) ~= nil then
+		-- settings saved by a Radar before v5 (.., blips, style, image): the others keep their defaults from init
+		radar[e].style = tonumber(radar_imagefile)
+		radar[e].radar_image = red_blip_imagefile or radar[e].radar_image
+		return
+	end
 	radar[e].style = radar_style	
 	radar[e].radar_image = radar_imagefile
 	radar[e].red_blip_image = red_blip_imagefile
