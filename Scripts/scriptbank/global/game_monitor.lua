@@ -1,4 +1,4 @@
--- Game Monitor v7 by Necrym59
+-- Game Monitor v8 by Necrym59 and Hailee
 -- DESCRIPTION: A global behavior that will monitor a User Global Value and launch the designated game action.
 -- DESCRIPTION: [@@GLOBAL_TO_MONITOR$=""(0=globallist)] User Global used to monitor (eg; MyPoints)
 -- DESCRIPTION: [TRIGGER_VALUE=0] Trigger Value
@@ -22,7 +22,7 @@ local currentvalue		= {}
 local status			= {}
 local checktimer		= {}
 
-function game_monitor_properties(e, global_to_monitor, trigger_value, trigger_monitor, trigger_action, trigger_text, trigger_text_display, monitor_mode)
+function game_monitor_properties(e, global_to_monitor, trigger_value, trigger_monitor, trigger_action, trigger_text, trigger_text_display, gotolevelmode, monitor_mode)
 	gamemonitor[e].global_to_monitor = global_to_monitor
 	gamemonitor[e].trigger_value = trigger_value
 	gamemonitor[e].trigger_monitor = trigger_monitor
