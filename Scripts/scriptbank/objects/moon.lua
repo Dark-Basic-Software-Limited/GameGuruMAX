@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- Moon v7 by Necrym59
+-- Moon v8 by Necrym59 and Hailee
 -- DESCRIPTION: Allows a moon object to rotate and orbit another named object
 -- DESCRIPTION: Attach this behavior to the moon object.
 -- DESCRIPTION: [#MOON_ADJUST_X=0.0(-20000.0,20000.0)]
@@ -157,6 +157,11 @@ function moon_main(e)
 		end
 		if moon[e].moon_rotation > 0 then RotateY(e,GetAnimationSpeed(e)*moon[e].moon_rotation/5) end
 		if moon[e].orbit_planet_no ~= 0 then
+			-- UPDATE PLANET POSITION
+			planetposx[e],planetposy[e],planetposz[e],planetangx[e],planetangy[e],planetangz[e] = GetEntityPosAng(moon[e].orbit_planet_no)
+			moonposx[e] = planetposx[e]
+			moonposy[e] = planetposy[e]+ moon[e].moon_adjust_y
+			moonposz[e] = planetposz[e]+(moon[e].orbit_distance*moon[e].orbit_multiplier)
 			-- ORBITAL ROTATION --
 			if orbit[e] < 100 then
 				local new_x = moonposx[e] + math.sin(orbit[e]) * (moon[e].orbit_distance*moon[e].orbit_multiplier)
