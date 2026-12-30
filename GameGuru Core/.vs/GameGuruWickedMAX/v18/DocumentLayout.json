@@ -788,8 +788,12 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 14,
+          "SelectedChildIndex": 15,
           "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            },
             {
               "$type": "Document",
               "DocumentIndex": 2,
@@ -969,7 +973,8 @@
               "ViewState": "AgIAALMFAAAAAAAAAAAkwLwFAAAfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-11-10T14:30:34.937Z",
-              "EditorCaption": ""
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1029,7 +1034,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiGraphicsDevice_DX11.cpp",
               "ViewState": "AgIAACYKAAAAAAAAAAAQwD4KAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.921Z"
+              "WhenOpened": "2026-11-10T14:30:34.921Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1101,7 +1107,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiInitializer.cpp",
               "ViewState": "AgIAACwAAAAAAAAAAAAowDUAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.937Z"
+              "WhenOpened": "2026-11-10T14:30:34.937Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1329,7 +1336,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiScene.cpp",
               "ViewState": "AgIAAGINAAAAAAAAAAAswGsNAAALAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.968Z"
+              "WhenOpened": "2026-11-10T14:30:34.968Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1413,7 +1421,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\MainComponent.cpp",
               "ViewState": "AgIAAMkAAAAAAAAAAAAiwNIAAAAsAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.983Z"
+              "WhenOpened": "2026-11-10T14:30:34.983Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1425,7 +1434,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\RenderPath3D.cpp",
               "ViewState": "AgIAAP0DAAAAAAAAAAAiwAYEAAA/AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.999Z"
+              "WhenOpened": "2026-11-10T14:30:34.999Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1449,7 +1459,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\RenderPath2D.cpp",
               "ViewState": "AgIAAL4AAAAAAAAAAADgv8cAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:34.999Z"
+              "WhenOpened": "2026-11-10T14:30:34.999Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1461,7 +1472,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiGraphicsDevice_DX11.h",
               "ViewState": "AgIAAHIAAAAAAAAAAAAAAHcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-11-10T14:30:34.999Z"
+              "WhenOpened": "2026-11-10T14:30:34.999Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1593,7 +1605,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiScene.h",
               "ViewState": "AgIAAKMEAAAAAAAAAAD4v6oEAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-11-10T14:30:35.015Z"
+              "WhenOpened": "2026-11-10T14:30:35.015Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1639,7 +1652,8 @@
               "ToolTip": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\string\\strnlen.cpp",
               "ViewState": "AgIAAMAAAAAAAAAAAIAwwMoAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:35.015Z"
+              "WhenOpened": "2026-11-10T14:30:35.015Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1649,7 +1663,8 @@
               "ToolTip": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\stdio\\output.cpp",
               "ViewState": "AgIAAOUAAAAAAAAAAIAwwOsAAAAnAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:35.03Z"
+              "WhenOpened": "2026-11-10T14:30:35.03Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1673,7 +1688,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiAudio.cpp",
               "ViewState": "AgIAAC0CAAAAAAAAAAAvwDcCAAAxAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:35.032Z"
+              "WhenOpened": "2026-11-10T14:30:35.032Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1697,7 +1713,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiResourceManager.cpp",
               "ViewState": "AgIAAAsBAAAAAAAAAAAcwBYBAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:35.032Z"
+              "WhenOpened": "2026-11-10T14:30:35.032Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1719,7 +1736,8 @@
               "ToolTip": "C:\\Program Files (x86)\\Windows Kits\\10\\Source\\10.0.26100.0\\ucrt\\startup\\assert.cpp",
               "ViewState": "AgIAALEBAAAAAAAAAAAjwLsBAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:35.032Z"
+              "WhenOpened": "2026-11-10T14:30:35.032Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1827,7 +1845,8 @@
               "RelativeToolTip": "..\\..\\WICKEDREPO\\WickedEngine\\wiIntersect.cpp",
               "ViewState": "AgIAAAIAAAAAAAAAAAAswA8AAABCAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-10T14:30:35.048Z"
+              "WhenOpened": "2026-11-10T14:30:35.048Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
@@ -1875,7 +1894,8 @@
               "RelativeToolTip": "GameGuru\\Imgui\\imgui_gg_dx11.h",
               "ViewState": "AgIAAHoAAAAAAAAAAAAtwIkAAAAhAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-11-10T14:30:35.066Z"
+              "WhenOpened": "2026-11-10T14:30:35.066Z",
+              "OwnerCaption": "%3"
             },
             {
               "$type": "Document",

@@ -22199,9 +22199,9 @@ int isEntityInGroupListDirect(int e, int group)
 	return(-1);
 }
 
-int g_iCopiedLogicConnectionsCount = 0;
 struct sCopiedLogicConnections
 {
+	int iCount = 0; // one per group, a shared count was cleared by the first copy rebuilt
 	int iObjectLinkID[999];
 	int iObjectRelationships[999][10];
 	int iObjectRelationshipsType[999][10];
@@ -22213,9 +22213,6 @@ void DuplicateLogicConnectionsCopyOriginal (std::vector<sRubberBandType> vEntity
 {
 	if (iOriginalGroupIndexSpecified > -1)
 	{
-		// the size of the list 
-		g_iCopiedLogicConnectionsCount = (int)vEntityDuplicateList.size();
-
 		// expand storage to include iOriginalGroupIndexSpecified index
 		while (g_copiedLogicConnectionList.size() <= iOriginalGroupIndexSpecified)
 		{
@@ -22225,7 +22222,9 @@ void DuplicateLogicConnectionsCopyOriginal (std::vector<sRubberBandType> vEntity
 
 		// store data for group list
 		sCopiedLogicConnections item;
-		for (int listindex = 0; listindex < g_iCopiedLogicConnectionsCount; listindex++)
+		item.iCount = (int)vEntityDuplicateList.size();
+		if (item.iCount > 999) item.iCount = 999;
+		for (int listindex = 0; listindex < item.iCount; listindex++)
 		{
 			// original connection data
 			int iOriginalE = vEntityDuplicateList[listindex].e;
@@ -22243,20 +22242,18 @@ void DuplicateLogicConnectionsCopyOriginal (std::vector<sRubberBandType> vEntity
 
 void DuplicateLogicConnections (std::vector<sRubberBandType> vEntityDuplicateList, int iOriginalGroupIndexSpecified)
 {
-	if (g_iCopiedLogicConnectionsCount > 0)
+	if (iOriginalGroupIndexSpecified > -1 && iOriginalGroupIndexSpecified < g_copiedLogicConnectionList.size() && g_copiedLogicConnectionList[iOriginalGroupIndexSpecified].iCount > 0)
 	{
 		// have 'vEntityDuplicateList' which is the original and g.entityrubberbandlist which is the duplicated copy
 		sCopiedLogicConnections item = g_copiedLogicConnectionList[iOriginalGroupIndexSpecified];
 		
-		if (g_iCopiedLogicConnectionsCount != g.entityrubberbandlist.size())
+		if (item.iCount > g.entityrubberbandlist.size())
 		{
-			//PE: Somehow g_iCopiedLogicConnectionsCount is larger then g.entityrubberbandlist.size() and you end up with a crash.
-			//@Lee: is g_iCopiedLogicConnectionsCount used any more.
-			//PE: Anyway protect it for now. Happens if you have one large group add another small group and save.
-			g_iCopiedLogicConnectionsCount = g.entityrubberbandlist.size();
+			//PE: Somehow the count is larger then g.entityrubberbandlist.size() and you end up with a crash.
+			item.iCount = g.entityrubberbandlist.size();
 		}
 		// scan old data, find old LinkIDs and replace with new ones
-		for (int listindex = 0; listindex < g_iCopiedLogicConnectionsCount; listindex++)
+		for (int listindex = 0; listindex < item.iCount; listindex++)
 		{
 			// for each entity relationships, assign new LinkIDs
 			int iDuplicateE = g.entityrubberbandlist[listindex].e;
@@ -22270,7 +22267,7 @@ void DuplicateLogicConnections (std::vector<sRubberBandType> vEntityDuplicateLis
 		}
 
 		// completed logic duplication
-		g_iCopiedLogicConnectionsCount = 0;
+		g_copiedLogicConnectionList[iOriginalGroupIndexSpecified].iCount = 0;
 	}
 }
 
@@ -44148,7 +44145,8 @@ void FindLoadingScreen( void )
 			{
 				for (int l = 0; l < STORYBOARD_MAXOUTPUTS; l++)
 				{
-					if (iLinkTo == Storyboard.Nodes[i].output_linkto[l])
+					//only a screen has a loading page, a level linked to the next level has no lua name
+					if (iLinkTo == Storyboard.Nodes[i].output_linkto[l] && strlen(Storyboard.Nodes[i].lua_name) > 0)
 					{
 						strcpy(g_Storyboard_Current_Loading_Page, Storyboard.Nodes[i].lua_name);
 						return;
