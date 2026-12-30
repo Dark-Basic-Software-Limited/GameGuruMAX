@@ -6,8 +6,6 @@
 
 g_liveHudScreen			= {}
 local weaponhud			= {}
-local selected_weapon	= {}
-local user_hud_screen	= {}
 local status			= {}
 
 function weapon_hud_properties(e, selected_weapon, user_hud_screen)

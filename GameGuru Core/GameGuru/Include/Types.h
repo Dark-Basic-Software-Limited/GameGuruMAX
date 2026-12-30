@@ -6709,6 +6709,8 @@ struct entitytype
 	float fDecalOpacity;
 	int soundset5;
 	int soundset6;
+	int lastplayedsound;
+	int lastplayedsoundtime;
 	float firespotlimb_lastx;
 	float firespotlimb_lasty;
 	float firespotlimb_lastz;
@@ -6828,6 +6830,8 @@ struct entitytype
 		 delay_floorposy = -90000.0f;
 		 soundset5 = 0;
 		 soundset6 = 0;
+		 lastplayedsound = 0;
+		 lastplayedsoundtime = 0;
 		 firespotlimb_lastx = -1.0;
 		 firespotlimb_lasty = -1.0;
 		 firespotlimb_lastz = -1.0;

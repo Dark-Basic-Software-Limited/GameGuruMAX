@@ -1,5 +1,5 @@
 -- LUA Script - precede every function and global member with lowercase name of script + '_main'
--- Helmet v28   by Necrym59
+-- Helmet v29   by Necrym59
 -- DESCRIPTION: The applied object will give the player a Helmet Hud? Set Always active ON.
 -- DESCRIPTION: [PICKUP_TEXT$="E to Pickup/Wear"]
 -- DESCRIPTION: [PICKUP_RANGE=80(1,100)]
@@ -110,6 +110,7 @@ local hl_imgwidth = {}
 local hl_imgheight = {}
 local wobblehelmet1 = {}
 local wobblehelmet2 = {}
+local tEnt = {}
 local last_gun = g_PlayerGunName
 
 function helmet_properties(e, pickup_text, pickup_range, usage_text, helmet_mode, min_zoom, max_zoom, zoom_speed, zoom_readout_x, zoom_readout_y, compass, compass_position, screen_image, helmet_wobble, hud_screen, nightvision_capability, nightvision_ambience_r, nightvision_ambience_g, nightvision_ambience_b, nightvision_intensity, nightvision_fog_r, nightvision_fog_g, nightvision_fog_b, nightvision_fog_nearest, nightvision_fog_distance, toxicity_protection, prompt_display, item_highlight, highlight_icon_imagefile)
@@ -177,6 +178,7 @@ function helmet_init(e)
 	have_helmet[e] = 0
 	g_have_helmet = 0
 	g_tEnt = 0
+	tEnt[e] = 0
 	start_wheel = 0
 	mod = 0
 	fov = 0
@@ -244,6 +246,7 @@ function helmet_main(e)
 		nv_fog_dist[e] = helmet[e].nightvision_fog_distance*10000
 		have_helmet[e] = 0
 		if helmet[e].helmet_mode == 1 then have_helmet[e] = 0 end
+		if helmet[e].helmet_mode == 2 then have_helmet[e] = 0 end
 		if helmet[e].helmet_mode == 3 then have_helmet[e] = 1 end
 		keypause1[e] = g_Time + 1000
 		keypause2[e] = g_Time + 1000
@@ -256,11 +259,12 @@ function helmet_main(e)
 	if have_helmet[e] == 0 then
 		g_have_helmet = have_helmet[e]
 		if helmet[e].helmet_mode == 1 or helmet[e].helmet_mode == 2 then
-			if GetPlayerDistance(e) < helmet[e].pickup_range and g_PlayerHealth > 0 and have_helmet[e] == 0 then
+			if GetPlayerDistance(e) < helmet[e].pickup_range and have_helmet[e] == 0 then
 				--pinpoint select object--
 				module_misclib.pinpoint(e,helmet[e].pickup_range,helmet[e].item_highlight,hl_icon[e])
+				tEnt[e] = g_tEnt
 				--end pinpoint select object--
-				if PlayerDist < helmet[e].pickup_range and g_tEnt == e then
+				if GetPlayerDistance(e) < helmet[e].pickup_range and tEnt[e] == e then
 					if helmet[e].prompt_display == 1 then TextCenterOnX(50,54,1,helmet[e].pickup_text) end
 					if helmet[e].prompt_display == 2 then Prompt(helmet[e].pickup_text) end				
 					if g_KeyPressE == 1 then
@@ -279,7 +283,7 @@ function helmet_main(e)
 	end
 
 	if have_helmet[e] == 1 then
-		wobblehelmet1[e] = (math.cos(math.rad(GetGamePlayerControlWobble()))*GetGamePlayerControlWobbleHeight())*(helmet[e].helmet_wobble/10)
+ 		wobblehelmet1[e] = (math.cos(math.rad(GetGamePlayerControlWobble()))*GetGamePlayerControlWobbleHeight())*(helmet[e].helmet_wobble/10)
 		wobblehelmet2[e] = (math.sin(math.rad(GetGamePlayerControlWobble()))*GetGamePlayerControlWobbleHeight())*(helmet[e].helmet_wobble/5)
 		g_have_helmet = have_helmet[e]
 		if hmswitch[e] == 0 then
